@@ -613,7 +613,9 @@ const cities={};U.forEach(u=>{if(u.c&&CITY[u.c])(cities[u.c]=cities[u.c]||[]).pu
 const unitsAt=c=>cities[c].filter(u=>!S.off.has(u.b));
 const selCity=()=>S.sel&&byId[S.sel].c;
 // varias unidades en la misma ciudad: se reparten en un pequeño círculo alrededor del punto
-const EDIT=/[?&]editar\b/.test(location.search),POSX=window.POS||{};
+const EDIT=/[?&]editar\b/.test(location.search),POSX=Object.assign({},window.POS||{});
+// en modo edición, recupera las posiciones guardadas en este navegador
+if(EDIT){try{Object.assign(POSX,JSON.parse(localStorage.getItem('orbat-ubic')||'{}'))}catch(_){}}
 const keyOf=u=>u.b+':'+u.s;
 // posición base: la de ubicaciones.js si existe; si no, el centro de su ciudad
 const base=u=>{const p=POSX[keyOf(u)];return p?[p[0],p[1]]:(u.c&&CITY[u.c]?CITY[u.c]:null)};
@@ -800,11 +802,15 @@ p.querySelector('#tc').onclick=async()=>{const t=css(),ta=p.querySelector('#tt')
 p.querySelector('#tr').onclick=()=>{saved={};save();VARS.flatMap(([,l])=>l).forEach(([v])=>root.style.removeProperty(v));p.querySelectorAll('input[type=color]').forEach(i=>i.value=toHex(get(i.dataset.v)));dispatchEvent(new Event('tema'))};
 p.querySelector('#tx').onclick=()=>p.remove();
 // ---- Ubicaciones: arrastra una unidad en el mapa y copia el resultado ----
-const ub=document.createElement('div');ub.innerHTML=`<h3>Ubicaciones</h3><p style="margin:0 0 6px">En el mapa, arrastra una unidad a su base. Usa solo bases o acuartelamientos públicos.</p><ul id="ubl" style="margin:0;padding-left:16px"></ul><div class="b"><button id="ubc">Copiar ubicaciones.js</button></div><textarea id="ubt" readonly hidden></textarea>`;
+const ub=document.createElement('div');ub.innerHTML=`<h3>Ubicaciones</h3><p style="margin:0 0 6px">En el mapa, arrastra una unidad a su base. Usa solo bases o acuartelamientos públicos.</p><p id="ubn" style="margin:0 0 4px"></p><ul id="ubl" style="margin:0;padding-left:16px;max-height:120px;overflow:auto"></ul><div class="b"><button id="ubc">Copiar ubicaciones.js</button><button id="ubd">Descartar posiciones</button></div><textarea id="ubt" readonly hidden></textarea>`;
 p.insertBefore(ub,p.querySelector('.b'));
-const moved={};const r3=v=>Math.round(v*1000)/1000;
-addEventListener('mover',ev=>{const d=ev.detail;const prev=(window.POS||{})[d.key]||[];moved[d.key]=[r3(d.lat),r3(d.lng),prev[2]||'',d.name];
-  p.querySelector('#ubl').innerHTML=Object.entries(moved).map(([k,v])=>`<li>${k.replace(/[<>&]/g,'')}: ${v[0]}, ${v[1]}</li>`).join('')});
+const r3=v=>Math.round(v*1000)/1000,UK='orbat-ubic';
+let moved={};try{moved=JSON.parse(localStorage.getItem(UK)||'{}')}catch(_){}
+const saveUb=()=>{try{localStorage.setItem(UK,JSON.stringify(moved))}catch(_){}};
+const listUb=()=>{const n=Object.keys(moved).length;p.querySelector('#ubl').innerHTML=Object.entries(moved).map(([k,v])=>`<li>${k.replace(/[<>&]/g,'')}: ${v[0]}, ${v[1]}</li>`).join('');p.querySelector('#ubn').textContent=n?`${n} unidad${n>1?'es':''} movida${n>1?'s':''}, guardada${n>1?'s':''} en este navegador.`:'Ninguna unidad movida todavía.'};
+addEventListener('mover',ev=>{const d=ev.detail;const prev=(window.POS||{})[d.key]||moved[d.key]||[];moved[d.key]=[r3(d.lat),r3(d.lng),prev[2]||''];saveUb();listUb()});
+listUb();
+p.querySelector('#ubd').onclick=()=>{if(!Object.keys(moved).length)return;moved={};saveUb();listUb();p.querySelector('#tm').textContent='Posiciones descartadas. Recarga la página para ver las originales.'};
 p.querySelector('#ubc').onclick=async()=>{const all=Object.assign({},window.POS||{});Object.entries(moved).forEach(([k,v])=>{all[k]=[v[0],v[1],v[2]]});
   const t='// UBICACIONES DE ORBAT·FAS: "rama:ABREVIATURA": [latitud, longitud, "nombre público de la base"]\n// Solo bases o acuartelamientos públicos, redondeado a 3 decimales (unos 100 m).\nwindow.POS={\n'+Object.entries(all).map(([k,v])=>`  ${JSON.stringify(k)}: [${v[0]}, ${v[1]}, ${JSON.stringify(v[2]||'')}],`).join('\n')+'\n};\n';
   const ta=p.querySelector('#ubt');ta.value=t;ta.hidden=false;ta.select();

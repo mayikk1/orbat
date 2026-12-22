@@ -17,7 +17,9 @@ const cities={};U.forEach(u=>{if(u.c&&CITY[u.c])(cities[u.c]=cities[u.c]||[]).pu
 const unitsAt=c=>cities[c].filter(u=>!S.off.has(u.b));
 const selCity=()=>S.sel&&byId[S.sel].c;
 // varias unidades en la misma ciudad: se reparten en un pequeño círculo alrededor del punto
-const EDIT=/[?&]editar\b/.test(location.search),POSX=window.POS||{};
+const EDIT=/[?&]editar\b/.test(location.search),POSX=Object.assign({},window.POS||{});
+// en modo edición, recupera las posiciones guardadas en este navegador
+if(EDIT){try{Object.assign(POSX,JSON.parse(localStorage.getItem('orbat-ubic')||'{}'))}catch(_){}}
 const keyOf=u=>u.b+':'+u.s;
 // posición base: la de ubicaciones.js si existe; si no, el centro de su ciudad
 const base=u=>{const p=POSX[keyOf(u)];return p?[p[0],p[1]]:(u.c&&CITY[u.c]?CITY[u.c]:null)};

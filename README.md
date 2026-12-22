@@ -15,5 +15,5 @@ Web: https://mayikk1.github.io/orbat/
 
 1. Abre `https://mayikk1.github.io/orbat/?editar` y entra en la pestaña Mapa.
 2. Arrastra cada unidad a su base. Solo bases o acuartelamientos con nombre público.
-3. En el panel, pulsa «Copiar ubicaciones.js» y pega el texto en el archivo `ubicaciones.js` de este repositorio (o mándaselo a Claude).
+3. Las posiciones que muevas se guardan solas en tu navegador, así que puedes hacerlo en varios días. Cuando termines, pulsa «Copiar ubicaciones.js» y pega el texto en el archivo `ubicaciones.js` de este repositorio (o mándaselo a Claude).
 4. Opcional: rellena el tercer campo con el nombre público de la base (p. ej. "Base Naval de Rota"); se mostrará en la ficha.
