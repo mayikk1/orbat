@@ -232,6 +232,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px 20px;max-wi
 .umk.e.on img{filter:drop-shadow(0 0 3px var(--acc)) drop-shadow(0 0 2px var(--acc))}
 </style>
 <link rel="stylesheet" href="tema.css">
+<script src="ubicaciones.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.2.0/dist/milsymbol.js"></script>
@@ -612,7 +613,12 @@ const cities={};U.forEach(u=>{if(u.c&&CITY[u.c])(cities[u.c]=cities[u.c]||[]).pu
 const unitsAt=c=>cities[c].filter(u=>!S.off.has(u.b));
 const selCity=()=>S.sel&&byId[S.sel].c;
 // varias unidades en la misma ciudad: se reparten en un pequeño círculo alrededor del punto
-const pos={};Object.values(cities).forEach(g=>g.forEach((u,i)=>{const [la,lo]=CITY[u.c];if(g.length===1){pos[u.id]=[la,lo];return}const a=2*Math.PI*i/g.length,r=0.0025*Math.sqrt(g.length);pos[u.id]=[la+r*Math.sin(a),lo+r*Math.cos(a)/Math.cos(la*Math.PI/180)]}));
+const EDIT=/[?&]editar\b/.test(location.search),POSX=window.POS||{};
+const keyOf=u=>u.b+':'+u.s;
+// posición base: la de ubicaciones.js si existe; si no, el centro de su ciudad
+const base=u=>{const p=POSX[keyOf(u)];return p?[p[0],p[1]]:(u.c&&CITY[u.c]?CITY[u.c]:null)};
+const pos={};{const grp={};U.forEach(u=>{const b=base(u);if(!b)return;const k=b.join();(grp[k]=grp[k]||[]).push(u)});
+ Object.values(grp).forEach(g=>g.forEach((u,i)=>{const [la,lo]=base(u);if(g.length===1){pos[u.id]=[la,lo];return}const a=2*Math.PI*i/g.length,r=0.0012*Math.sqrt(g.length);pos[u.id]=[la+r*Math.sin(a),lo+r*Math.cos(a)/Math.cos(la*Math.PI/180)]}))}
 const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,spiderfyOnMaxZoom:true,
   iconCreateFunction:c=>{const ms=c.getAllChildMarkers(),bs=[...new Set(ms.map(m=>m.options.b))],col=bs.length===1?css(BR[bs[0]][1]):'#2a2e1c',n=ms.length,sz=n<10?30:n<40?36:42;
     return L.divIcon({className:'clu',iconSize:[sz,sz],html:`<span style="background:${col}">${n}</span>`})}}).addTo(map);
@@ -623,11 +629,12 @@ function drawDots(){
   U.forEach(u=>{if(!pos[u.id]||S.off.has(u.b))return;
     const on=u.id===S.sel,e=escFile(u);let html,w,h;
     if(e){w=h=on?44:32;html=emb(u,w,'mesc')}else{html=sym(u,on?26:20);w=+(html.match(/width="([\d.]+)"/)||[0,30])[1];h=+(html.match(/height="([\d.]+)"/)||[0,24])[1]}
-    const m=L.marker(pos[u.id],{b:u.b,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(e?' e':'')+(on?' on':''),iconSize:[w,h],html})});
-    m.on('click',()=>select(u.id,false));mk[u.id]=m;add.push(m)});
+    const m=L.marker(pos[u.id],{b:u.b,draggable:EDIT,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(e?' e':'')+(on?' on':''),iconSize:[w,h],html})});
+    m.on('click',()=>select(u.id,false));m.on('dragend',e=>{const ll=e.target.getLatLng();pos[u.id]=[ll.lat,ll.lng];dispatchEvent(new CustomEvent('mover',{detail:{key:keyOf(u),name:u.n,lat:ll.lat,lng:ll.lng}}))});mk[u.id]=m;add.push(m)});
   clusters.addLayers(add);
 }
 function drawMap(){drawDots()}
+window.__orbat={POSX,keyOf};
 function flyTo(u){const m=mk[u.id];if(!m)return;if(map.getZoom()<10)map.flyTo(pos[u.id],10,{duration:.6});else clusters.zoomToShowLayer(m)}
 let mapReady=false;
 function mapShown(){map.invalidateSize();if(!mapReady){mapReady=true;map.setView([40.2,-3.7],6)}if(S.sel)flyTo(byId[S.sel])}
@@ -648,7 +655,7 @@ function drawCard(){
   const [et,ec]=estado(u);
   const ef=!window.NOESC&&escFile(u);
   card.innerHTML=`<div class="chead">${ef?`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(ef)}" title="Escudo en Wikimedia Commons">${emb(u,72,'cesc-big')}</a>`:''}<span class="big">${sym(u,34)}</span></div><div><h2>${esc(u.n)}</h2><p class="path">${path.length?path.map(a=>`<button class="crumb" data-go="${a.id}">${esc(a.s)}</button>`).join(' › '):'Nivel superior'}</p>
-  <p><b>Ubicación:</b> ${esc(u.c||'Por confirmar')}</p>
+  <p><b>Ubicación:</b> ${esc(((window.POS||{})[u.b+':'+u.s]||[])[2]?((window.POS||{})[u.b+':'+u.s][2]+', '):'')}${esc(u.c||'Por confirmar')}</p>
   <p><b>Fuente:</b> ${esc(u.src||'pendiente')} <span class="est ${ec}">${et}</span></p>
   ${u.note?`<p class="note">${esc(u.note)}</p>`:''}
   ${u.items.length?`<p><b>Dotación:</b></p><ul class="items">${u.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}
@@ -792,6 +799,16 @@ p.querySelector('#tc').onclick=async()=>{const t=css(),ta=p.querySelector('#tt')
   try{await navigator.clipboard.writeText(t);p.querySelector('#tm').textContent='Copiado. Pégalo en el bloque :root de tema.css (o mándamelo).'}catch(_){p.querySelector('#tm').textContent='Selecciona el texto de abajo y cópialo.'}};
 p.querySelector('#tr').onclick=()=>{saved={};save();VARS.flatMap(([,l])=>l).forEach(([v])=>root.style.removeProperty(v));p.querySelectorAll('input[type=color]').forEach(i=>i.value=toHex(get(i.dataset.v)));dispatchEvent(new Event('tema'))};
 p.querySelector('#tx').onclick=()=>p.remove();
+// ---- Ubicaciones: arrastra una unidad en el mapa y copia el resultado ----
+const ub=document.createElement('div');ub.innerHTML=`<h3>Ubicaciones</h3><p style="margin:0 0 6px">En el mapa, arrastra una unidad a su base. Usa solo bases o acuartelamientos públicos.</p><ul id="ubl" style="margin:0;padding-left:16px"></ul><div class="b"><button id="ubc">Copiar ubicaciones.js</button></div><textarea id="ubt" readonly hidden></textarea>`;
+p.insertBefore(ub,p.querySelector('.b'));
+const moved={};const r3=v=>Math.round(v*1000)/1000;
+addEventListener('mover',ev=>{const d=ev.detail;const prev=(window.POS||{})[d.key]||[];moved[d.key]=[r3(d.lat),r3(d.lng),prev[2]||'',d.name];
+  p.querySelector('#ubl').innerHTML=Object.entries(moved).map(([k,v])=>`<li>${k.replace(/[<>&]/g,'')}: ${v[0]}, ${v[1]}</li>`).join('')});
+p.querySelector('#ubc').onclick=async()=>{const all=Object.assign({},window.POS||{});Object.entries(moved).forEach(([k,v])=>{all[k]=[v[0],v[1],v[2]]});
+  const t='// UBICACIONES DE ORBAT·FAS: "rama:ABREVIATURA": [latitud, longitud, "nombre público de la base"]\n// Solo bases o acuartelamientos públicos, redondeado a 3 decimales (unos 100 m).\nwindow.POS={\n'+Object.entries(all).map(([k,v])=>`  ${JSON.stringify(k)}: [${v[0]}, ${v[1]}, ${JSON.stringify(v[2]||'')}],`).join('\n')+'\n};\n';
+  const ta=p.querySelector('#ubt');ta.value=t;ta.hidden=false;ta.select();
+  try{await navigator.clipboard.writeText(t);p.querySelector('#tm').textContent='Ubicaciones copiadas. Pega el texto en ubicaciones.js (o mándamelo).'}catch(_){p.querySelector('#tm').textContent='Selecciona el texto y cópialo.'}};
 })();
 </script>
 </body></html>

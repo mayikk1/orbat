@@ -17,7 +17,12 @@ const cities={};U.forEach(u=>{if(u.c&&CITY[u.c])(cities[u.c]=cities[u.c]||[]).pu
 const unitsAt=c=>cities[c].filter(u=>!S.off.has(u.b));
 const selCity=()=>S.sel&&byId[S.sel].c;
 // varias unidades en la misma ciudad: se reparten en un pequeño círculo alrededor del punto
-const pos={};Object.values(cities).forEach(g=>g.forEach((u,i)=>{const [la,lo]=CITY[u.c];if(g.length===1){pos[u.id]=[la,lo];return}const a=2*Math.PI*i/g.length,r=0.0025*Math.sqrt(g.length);pos[u.id]=[la+r*Math.sin(a),lo+r*Math.cos(a)/Math.cos(la*Math.PI/180)]}));
+const EDIT=/[?&]editar\b/.test(location.search),POSX=window.POS||{};
+const keyOf=u=>u.b+':'+u.s;
+// posición base: la de ubicaciones.js si existe; si no, el centro de su ciudad
+const base=u=>{const p=POSX[keyOf(u)];return p?[p[0],p[1]]:(u.c&&CITY[u.c]?CITY[u.c]:null)};
+const pos={};{const grp={};U.forEach(u=>{const b=base(u);if(!b)return;const k=b.join();(grp[k]=grp[k]||[]).push(u)});
+ Object.values(grp).forEach(g=>g.forEach((u,i)=>{const [la,lo]=base(u);if(g.length===1){pos[u.id]=[la,lo];return}const a=2*Math.PI*i/g.length,r=0.0012*Math.sqrt(g.length);pos[u.id]=[la+r*Math.sin(a),lo+r*Math.cos(a)/Math.cos(la*Math.PI/180)]}))}
 const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,spiderfyOnMaxZoom:true,
   iconCreateFunction:c=>{const ms=c.getAllChildMarkers(),bs=[...new Set(ms.map(m=>m.options.b))],col=bs.length===1?css(BR[bs[0]][1]):'#2a2e1c',n=ms.length,sz=n<10?30:n<40?36:42;
     return L.divIcon({className:'clu',iconSize:[sz,sz],html:`<span style="background:${col}">${n}</span>`})}}).addTo(map);
@@ -28,11 +33,12 @@ function drawDots(){
   U.forEach(u=>{if(!pos[u.id]||S.off.has(u.b))return;
     const on=u.id===S.sel,e=escFile(u);let html,w,h;
     if(e){w=h=on?44:32;html=emb(u,w,'mesc')}else{html=sym(u,on?26:20);w=+(html.match(/width="([\d.]+)"/)||[0,30])[1];h=+(html.match(/height="([\d.]+)"/)||[0,24])[1]}
-    const m=L.marker(pos[u.id],{b:u.b,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(e?' e':'')+(on?' on':''),iconSize:[w,h],html})});
-    m.on('click',()=>select(u.id,false));mk[u.id]=m;add.push(m)});
+    const m=L.marker(pos[u.id],{b:u.b,draggable:EDIT,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(e?' e':'')+(on?' on':''),iconSize:[w,h],html})});
+    m.on('click',()=>select(u.id,false));m.on('dragend',e=>{const ll=e.target.getLatLng();pos[u.id]=[ll.lat,ll.lng];dispatchEvent(new CustomEvent('mover',{detail:{key:keyOf(u),name:u.n,lat:ll.lat,lng:ll.lng}}))});mk[u.id]=m;add.push(m)});
   clusters.addLayers(add);
 }
 function drawMap(){drawDots()}
+window.__orbat={POSX,keyOf};
 function flyTo(u){const m=mk[u.id];if(!m)return;if(map.getZoom()<10)map.flyTo(pos[u.id],10,{duration:.6});else clusters.zoomToShowLayer(m)}
 let mapReady=false;
 function mapShown(){map.invalidateSize();if(!mapReady){mapReady=true;map.setView([40.2,-3.7],6)}if(S.sel)flyTo(byId[S.sel])}

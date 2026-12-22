@@ -27,4 +27,14 @@ p.querySelector('#tc').onclick=async()=>{const t=css(),ta=p.querySelector('#tt')
   try{await navigator.clipboard.writeText(t);p.querySelector('#tm').textContent='Copiado. Pégalo en el bloque :root de tema.css (o mándamelo).'}catch(_){p.querySelector('#tm').textContent='Selecciona el texto de abajo y cópialo.'}};
 p.querySelector('#tr').onclick=()=>{saved={};save();VARS.flatMap(([,l])=>l).forEach(([v])=>root.style.removeProperty(v));p.querySelectorAll('input[type=color]').forEach(i=>i.value=toHex(get(i.dataset.v)));dispatchEvent(new Event('tema'))};
 p.querySelector('#tx').onclick=()=>p.remove();
+// ---- Ubicaciones: arrastra una unidad en el mapa y copia el resultado ----
+const ub=document.createElement('div');ub.innerHTML=`<h3>Ubicaciones</h3><p style="margin:0 0 6px">En el mapa, arrastra una unidad a su base. Usa solo bases o acuartelamientos públicos.</p><ul id="ubl" style="margin:0;padding-left:16px"></ul><div class="b"><button id="ubc">Copiar ubicaciones.js</button></div><textarea id="ubt" readonly hidden></textarea>`;
+p.insertBefore(ub,p.querySelector('.b'));
+const moved={};const r3=v=>Math.round(v*1000)/1000;
+addEventListener('mover',ev=>{const d=ev.detail;const prev=(window.POS||{})[d.key]||[];moved[d.key]=[r3(d.lat),r3(d.lng),prev[2]||'',d.name];
+  p.querySelector('#ubl').innerHTML=Object.entries(moved).map(([k,v])=>`<li>${k.replace(/[<>&]/g,'')}: ${v[0]}, ${v[1]}</li>`).join('')});
+p.querySelector('#ubc').onclick=async()=>{const all=Object.assign({},window.POS||{});Object.entries(moved).forEach(([k,v])=>{all[k]=[v[0],v[1],v[2]]});
+  const t='// UBICACIONES DE ORBAT·FAS: "rama:ABREVIATURA": [latitud, longitud, "nombre público de la base"]\n// Solo bases o acuartelamientos públicos, redondeado a 3 decimales (unos 100 m).\nwindow.POS={\n'+Object.entries(all).map(([k,v])=>`  ${JSON.stringify(k)}: [${v[0]}, ${v[1]}, ${JSON.stringify(v[2]||'')}],`).join('\n')+'\n};\n';
+  const ta=p.querySelector('#ubt');ta.value=t;ta.hidden=false;ta.select();
+  try{await navigator.clipboard.writeText(t);p.querySelector('#tm').textContent='Ubicaciones copiadas. Pega el texto en ubicaciones.js (o mándamelo).'}catch(_){p.querySelector('#tm').textContent='Selecciona el texto y cópialo.'}};
 })();

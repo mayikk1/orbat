@@ -10,3 +10,10 @@ Web: https://mayikk1.github.io/orbat/
 
 - **Desde la web:** abre `https://mayikk1.github.io/orbat/?editar`. Aparece un panel con un selector para cada color. Los cambios se ven al momento y se guardan solo en tu navegador. Cuando te guste, pulsa «Copiar tema.css».
 - **Para todos:** edita el archivo `tema.css` de este repositorio (lápiz de GitHub → pegar → «Commit changes»). La web se actualiza en uno o dos minutos.
+
+## Ajustar la posición de las unidades
+
+1. Abre `https://mayikk1.github.io/orbat/?editar` y entra en la pestaña Mapa.
+2. Arrastra cada unidad a su base. Solo bases o acuartelamientos con nombre público.
+3. En el panel, pulsa «Copiar ubicaciones.js» y pega el texto en el archivo `ubicaciones.js` de este repositorio (o mándaselo a Claude).
+4. Opcional: rellena el tercer campo con el nombre público de la base (p. ej. "Base Naval de Rota"); se mostrará en la ficha.

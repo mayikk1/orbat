@@ -10,7 +10,7 @@ function drawCard(){
   const [et,ec]=estado(u);
   const ef=!window.NOESC&&escFile(u);
   card.innerHTML=`<div class="chead">${ef?`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(ef)}" title="Escudo en Wikimedia Commons">${emb(u,72,'cesc-big')}</a>`:''}<span class="big">${sym(u,34)}</span></div><div><h2>${esc(u.n)}</h2><p class="path">${path.length?path.map(a=>`<button class="crumb" data-go="${a.id}">${esc(a.s)}</button>`).join(' › '):'Nivel superior'}</p>
-  <p><b>Ubicación:</b> ${esc(u.c||'Por confirmar')}</p>
+  <p><b>Ubicación:</b> ${esc(((window.POS||{})[u.b+':'+u.s]||[])[2]?((window.POS||{})[u.b+':'+u.s][2]+', '):'')}${esc(u.c||'Por confirmar')}</p>
   <p><b>Fuente:</b> ${esc(u.src||'pendiente')} <span class="est ${ec}">${et}</span></p>
   ${u.note?`<p class="note">${esc(u.note)}</p>`:''}
   ${u.items.length?`<p><b>Dotación:</b></p><ul class="items">${u.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}
