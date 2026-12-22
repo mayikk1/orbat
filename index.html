@@ -707,7 +707,7 @@ p.innerHTML=`<button class="x" id="tx" aria-label="Cerrar panel">×</button><b>C
 document.body.appendChild(p);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(_){}};
 p.addEventListener('input',e=>{const v=e.target.dataset.v;if(!v)return;root.style.setProperty(v,e.target.value);saved[v]=e.target.value;save();dispatchEvent(new Event('tema'))});
-const css=()=>':root{\n'+VARS.flatMap(([,l])=>l).map(([v,n])=>`  ${v.padEnd(9)} ${toHex(get(v))};  /* ${n} */`).join('\n')+'\n}\n';
+const css=()=>':root{\n'+VARS.flatMap(([,l])=>l).map(([v,n])=>`  ${(v+":").padEnd(10)} ${toHex(get(v))};  /* ${n} */`).join('\n')+'\n}\n';
 p.querySelector('#tc').onclick=async()=>{const t=css(),ta=p.querySelector('#tt');ta.value=t;ta.hidden=false;ta.select();
   try{await navigator.clipboard.writeText(t);p.querySelector('#tm').textContent='Copiado. Pégalo en el bloque :root de tema.css (o mándamelo).'}catch(_){p.querySelector('#tm').textContent='Selecciona el texto de abajo y cópialo.'}};
 p.querySelector('#tr').onclick=()=>{saved={};save();VARS.flatMap(([,l])=>l).forEach(([v])=>root.style.removeProperty(v));p.querySelectorAll('input[type=color]').forEach(i=>i.value=toHex(get(i.dataset.v)));dispatchEvent(new Event('tema'))};
