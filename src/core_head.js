@@ -40,18 +40,8 @@ function sym(u,size){
 const S={open:new Set([roots[0].id,U[1].id]),sel:null,city:null,q:'',off:new Set()};
 roots.forEach(r=>S.open.add(r.id)); U.filter(u=>['EME','AJEMA','CGEA','ALFLOT','FUTER'].includes(u.s)).forEach(u=>S.open.add(u.id));
 
-// ---------- árbol ----------
-const tree=document.getElementById('tree');
+// ---------- filtros ----------
 const match=u=>!S.q||(u.n+' '+u.s+' '+u.c+' '+u.items.join(' ')).toLowerCase().includes(S.q);
-const visible=u=>!S.off.has(u.b)&&(match(u)||u.kids.some(visible));
-function li(u){
-  if(!visible(u)) return '';
-  const has=u.kids.some(visible),open=S.open.has(u.id)||!!S.q,[,ec]=estado(u);
-  return `<li><div class="row${S.sel===u.id?' sel':''}" data-id="${u.id}"><button class="tw" data-t="${u.id}" aria-label="${open?'Plegar':'Desplegar'} ${esc(u.n)}">${has?(open?'▾':'▸'):''}</button><span class="sym">${sym(u,18)}</span><span class="nm">${esc(u.n)}<small>${esc(u.c||'Sede por confirmar')}${u.items.length?' · '+u.items.length+' en dotación':''}</small></span><i class="dot ${ec}" title="${estado(u)[0]}"></i></div>${has&&open?`<ul>${u.kids.map(li).join('')}</ul>`:''}</li>`;
-}
-function drawTree(){tree.innerHTML=`<ul>${roots.map(li).join('')}</ul>`}
-tree.addEventListener('click',e=>{
-  const t=e.target.closest('[data-t]'); if(t&&t.textContent){const id=t.dataset.t;S.open.has(id)?S.open.delete(id):S.open.add(id);drawTree();return}
-  const r=e.target.closest('.row'); if(r) select(r.dataset.id,false);
-});
+const visible=u=>!S.off.has(u.b)||u.kids.some(visible);
+function drawTree(){}
 

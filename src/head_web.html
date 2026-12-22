@@ -6,6 +6,7 @@
 <title>ORBAT·FAS · Orden de batalla de las Fuerzas Armadas</title>
 <meta name="claude:search" content="Prototipo de orden de batalla (ORBAT) interactivo de las Fuerzas Armadas españolas. Un árbol plegable de mandos y unidades con símbolos militares OTAN, enlazado a un mapa de España con Canarias, Ceuta y Melilla. Se puede buscar, filtrar por ejército y pulsar una unidad para ver su encuadramiento, ubicación y fuente.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500&family=Saira+Stencil+One&display=swap" rel="stylesheet">
 <style>
@@ -60,11 +61,10 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 .hide{display:none}
 </style>
 <main>
-<section aria-label="Árbol de unidades">
-<div class="bar"><input id="q" type="search" placeholder="Buscar unidad o ciudad…" aria-label="Buscar unidad o ciudad"></div>
+<section class="top" aria-label="Búsqueda y filtros">
+<div class="sbox"><input id="q" type="search" placeholder="Buscar unidad…" aria-label="Buscar unidad" autocomplete="off"><ul id="results" role="listbox" hidden></ul></div>
 <div class="bar" id="chips"></div>
 <p id="count"></p>
-<div id="tree"></div>
 </section>
 <style>
 #mapbox{position:relative}
@@ -152,17 +152,17 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 .foot{grid-column:1/-1;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 </style>
 <section id="mapbox" aria-label="Mapa de despliegue">
-<div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="map" aria-selected="true">1 · Mapa</button><button role="tab" data-v="chart" aria-selected="false">2 · Gráfico ORBAT</button></div>
-<div id="mapview" class="mv">
-<div id="map" role="region" aria-label="Mapa de despliegue"></div>
-<div class="jump"><button id="zesp">Península</button><button id="zcan">Canarias</button></div><div class="coord" id="coord" aria-hidden="true"></div>
-</div>
-<div id="chartview" hidden>
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="chart" aria-selected="true">1 · ORBAT</button><button role="tab" data-v="map" aria-selected="false">2 · Mapa</button></div>
+<div id="chartview">
 <div class="ctool"><button class="btn" id="cexp">Desplegar todo</button><button class="btn" id="ccol">Plegar</button><button class="btn" id="czout" aria-label="Reducir">−</button><button class="btn" id="czin" aria-label="Ampliar">+</button><span id="crumbs"></span></div>
 <div id="chartwrap"><div id="chart"></div></div>
 </div>
-<div id="card"><div><h2>Selecciona una unidad</h2><p class="path">Pulsa en el árbol, en una ciudad del mapa o en el gráfico ORBAT. En el gráfico, el botón de cada casilla despliega sus unidades y el doble clic la pone arriba. Cambia el fondo (satélite, mapa del IGN o callejero) con el botón de capas, arriba a la derecha del mapa.</p></div></div>
+<div id="mapview" class="mv" hidden>
+<div id="map" role="region" aria-label="Mapa de despliegue"></div>
+<div class="jump"><button id="zesp">Península</button><button id="zcan">Canarias</button></div><div class="coord" id="coord" aria-hidden="true"></div>
+</div>
 </section>
+<aside id="card" aria-live="polite"><div><h2>Selecciona una unidad</h2><p class="path">Pulsa en una casilla del gráfico o en una unidad del mapa. El botón de cada casilla despliega sus unidades; el doble clic la pone arriba.</p></div></aside>
 <p class="foot">Estructura orgánica según fuentes públicas (F1–F10 del documento de trabajo). Ubicaciones a nivel de ciudad. Punto verde: verificado; gris: a verificar; ámbar: dudoso. Proyecto personal sin relación oficial con el Ministerio de Defensa. Símbolos generados con milsymbol (APP-6/MIL-STD-2525).</p>
 </main>
 <style>
@@ -202,4 +202,25 @@ header p{font:400 12px var(--mono);letter-spacing:.04em;color:var(--hdsub);margi
 .leaflet-container{font-family:var(--mono)}
 .leaflet-bar a,.leaflet-control-layers{border-radius:0!important}
 .foot{border-top:1px solid var(--uiline);color:var(--uiink)}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px 20px;max-width:1700px}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.top .bar{margin:0}
+#count{margin:0}
+.sbox{position:relative;flex:1 1 320px;max-width:520px}
+.sbox #q{width:100%}
+#results{position:absolute;left:0;right:0;top:100%;z-index:1500;list-style:none;margin:2px 0 0;padding:0;background:var(--panel);border:1px solid var(--uiline);max-height:60vh;overflow:auto}
+#results button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+#results button:hover,#results button:focus-visible{background:light-dark(#f2f3f4,#2a2d31)}
+#results .sym{width:36px;flex:none}
+#results small{display:block;color:var(--mute);font:12px var(--mono)}
+#mapbox{grid-column:1}
+#card{grid-column:2;align-self:start;position:sticky;top:12px;margin:0;max-height:calc(100vh - 24px);overflow:auto;flex-direction:column}
+#card .big{align-self:flex-start}
+.foot{grid-column:1/-1}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}#card{grid-column:1;position:static;max-height:none}}
+.umk{display:grid;place-items:center}
+.umk svg{display:block;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+.umk.on svg{filter:drop-shadow(0 0 2px var(--acc)) drop-shadow(0 0 2px var(--acc))}
+.clu span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%!important;color:#fff;font:500 13px var(--mono);border:2px solid #fff}
 </style>

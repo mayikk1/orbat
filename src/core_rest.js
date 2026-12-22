@@ -28,7 +28,7 @@ function drawCity(){
 
 // ---------- gráfico ORBAT ----------
 const chartEl=document.getElementById('chart'),crumbs=document.getElementById('crumbs');
-S.croot=roots[0].id;S.copen=new Set([roots[0].id]);S.view='map';S.zoom=1;S.center=true;
+S.croot=roots[0].id;S.copen=new Set([roots[0].id]);S.view='chart';S.zoom=1;S.center=true;
 function chartFrom(id){
   const u=byId[id];S.croot=u.kids.length?id:(u.p||id);S.copen.add(S.croot);
   S.center=true;setView('chart');
@@ -81,14 +81,13 @@ function setView(v){
   document.getElementById('mapview').hidden=v!=='map';document.getElementById('chartview').hidden=v!=='chart';
   if(v==='map')mapShown();else drawChart();
 }
-tabs.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){setView(b.dataset.v);try{history.replaceState(null,'',b.dataset.v==='chart'?'#grafico':location.pathname+location.search)}catch(_){}}});
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){setView(b.dataset.v);try{history.replaceState(null,'',b.dataset.v==='map'?'#mapa':location.pathname+location.search)}catch(_){}}});
 
 function select(id,fromCard,fromChart){
   S.sel=id;S.city=null;let p=byId[id].p;while(p){S.open.add(p);p=byId[p].p}
   if(S.view==='chart'&&!fromChart){const u=byId[id];const inChart=(()=>{let x=u;while(x){if(x.id===S.croot)return true;x=x.p&&byId[x.p]}return false})();
     if(!inChart||true){let q=u.p;while(q){S.copen.add(q);if(q===S.croot)break;q=byId[q].p} if(!inChart){S.croot=u.kids.length?u.id:(u.p||u.id);S.center=true}}}
   drawTree();drawDots();drawCard();drawChart();if(S.view==='map')flyTo(byId[id]);
-  if(fromCard){const r=tree.querySelector(`.row[data-id="${id}"]`);r&&r.scrollIntoView({block:'nearest'})}
   if(S.view==='chart'&&!fromChart){const b=chartEl.querySelector(`.cbox[data-id="${id}"]`);b&&b.scrollIntoView({block:'nearest',inline:'center'})}
   window.claude?.hot?.snapshot(()=>({sel:S.sel,open:[...S.open]}));
 }
@@ -97,12 +96,26 @@ function select(id,fromCard,fromChart){
 const chips=document.getElementById('chips');
 chips.innerHTML=Object.entries(BR).map(([k,[n,v]])=>`<button class="chip" data-b="${k}" aria-pressed="true"><i style="background:var(${v})"></i>${n}</button>`).join('');
 chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const b=c.dataset.b;S.off.has(b)?S.off.delete(b):S.off.add(b);c.setAttribute('aria-pressed',!S.off.has(b));drawTree();drawDots();drawChart()});
-document.getElementById('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();drawTree();drawDots();drawChart()});
+const qEl=document.getElementById('q'),resEl=document.getElementById('results');
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function drawResults(){
+  const q=norm(qEl.value.trim());
+  if(q.length<2){resEl.hidden=true;resEl.innerHTML='';S.q='';drawChart();return}
+  S.q=qEl.value.trim().toLowerCase();
+  const hits=U.filter(u=>!S.off.has(u.b)&&norm(u.n+' '+u.s+' '+u.c+' '+u.items.join(' ')).includes(q)).slice(0,15);
+  resEl.innerHTML=hits.length?hits.map(u=>`<li><button data-pick="${u.id}"><span class="sym">${sym(u,16)}</span><span>${esc(u.n)}<small>${esc(u.s)} · ${esc(u.c||'sede por confirmar')}${u.p?' · '+esc(byId[u.p].s):''}</small></span></button></li>`).join(''):'<li style="padding:8px;color:var(--mute)">Sin resultados</li>';
+  resEl.hidden=false;drawChart();
+}
+function pick(id){qEl.value='';S.q='';resEl.hidden=true;select(id,false)}
+qEl.addEventListener('input',drawResults);
+qEl.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=resEl.querySelector('[data-pick]');if(b){e.preventDefault();pick(b.dataset.pick)}}if(e.key==='Escape'){qEl.value='';drawResults()}});
+resEl.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pick(b.dataset.pick)});
+document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))resEl.hidden=true});
 document.getElementById('count').textContent=`${U.length} unidades · ${U.filter(u=>u.ok).length} verificadas · ${U.filter(u=>u.dud).length} dudosas`;
 
 addEventListener('claude:export',e=>e.detail.setRows('#tree',U.map(u=>({Unidad:u.n,Abreviatura:u.s,Depende:u.p?byId[u.p].n:'',Ejército:BR[u.b][0],Ubicación:u.c,Fuente:u.src,Estado:estado(u)[0],Dotación:u.items.join('; ')}))));
-const start=d=>{if(d&&d.sel&&byId[d.sel]){S.sel=d.sel;(d.open||[]).forEach(i=>S.open.add(i))}roots.forEach(r=>r.kids.forEach(k=>S.copen.add(k.id)));drawTree();drawMap();drawCard();if(location.hash==='#grafico')setView('chart')};
-addEventListener('hashchange',()=>setView(location.hash==='#grafico'?'chart':'map'));
+const start=d=>{if(d&&d.sel&&byId[d.sel]){S.sel=d.sel;(d.open||[]).forEach(i=>S.open.add(i))}roots.forEach(r=>r.kids.forEach(k=>S.copen.add(k.id)));drawTree();drawMap();drawCard();setView(location.hash==='#mapa'?'map':'chart')};
+addEventListener('hashchange',()=>setView(location.hash==='#mapa'?'map':'chart'));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 const redraw=()=>{for(const k in symCache)delete symCache[k];drawTree();drawCard();drawChart()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);

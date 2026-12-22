@@ -1,9 +1,9 @@
-// ---------- mapa (Leaflet) ----------
-const map=L.map('map',{zoomControl:true,preferCanvas:false}).setView([40.2,-3.7],6);
+// ---------- mapa (Leaflet, una marca por unidad, agrupadas al alejarse) ----------
+const map=L.map('map',{zoomControl:true}).setView([40.2,-3.7],6);
 const ignWMTS=(layer,fmt)=>`https://www.ign.es/wmts/${layer}?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=${fmt}&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}`;
 const capas={
-  'Satélite (PNOA, IGN)':L.tileLayer(ignWMTS('pnoa-ma','OI.OrthoimageCoverage'),{maxZoom:19,attribution:'PNOA cedido por © <a href="https://www.scne.es/">Instituto Geográfico Nacional</a>'}),
   'Mapa base (IGN)':L.tileLayer(ignWMTS('ign-base','IGNBaseTodo'),{maxZoom:17,attribution:'© <a href="https://www.ign.es/">Instituto Geográfico Nacional</a>'}),
+  'Satélite (PNOA, IGN)':L.tileLayer(ignWMTS('pnoa-ma','OI.OrthoimageCoverage'),{maxZoom:19,attribution:'PNOA cedido por © <a href="https://www.scne.es/">Instituto Geográfico Nacional</a>'}),
   'Satélite mundial (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imágenes © Esri, Maxar, Earthstar Geographics'}),
   'Callejero (OpenStreetMap)':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}),
 };
@@ -14,24 +14,30 @@ document.getElementById('zcan').onclick=()=>map.setView([28.3,-15.6],7);
 document.getElementById('zesp').onclick=()=>map.setView([40.2,-3.7],6);
 
 const cities={};U.forEach(u=>{if(u.c&&CITY[u.c])(cities[u.c]=cities[u.c]||[]).push(u)});
-const unitsAt=c=>cities[c].filter(u=>!S.off.has(u.b)&&match(u));
+const unitsAt=c=>cities[c].filter(u=>!S.off.has(u.b));
 const selCity=()=>S.sel&&byId[S.sel].c;
-const layer=L.layerGroup().addTo(map);
+// varias unidades en la misma ciudad: se reparten en un pequeño círculo alrededor del punto
+const pos={};Object.values(cities).forEach(g=>g.forEach((u,i)=>{const [la,lo]=CITY[u.c];if(g.length===1){pos[u.id]=[la,lo];return}const a=2*Math.PI*i/g.length,r=0.0025*Math.sqrt(g.length);pos[u.id]=[la+r*Math.sin(a),lo+r*Math.cos(a)/Math.cos(la*Math.PI/180)]}));
+const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,spiderfyOnMaxZoom:true,
+  iconCreateFunction:c=>{const ms=c.getAllChildMarkers(),bs=[...new Set(ms.map(m=>m.options.b))],col=bs.length===1?css(BR[bs[0]][1]):'#2a2e1c',n=ms.length,sz=n<10?30:n<40?36:42;
+    return L.divIcon({className:'clu',iconSize:[sz,sz],html:`<span style="background:${col}">${n}</span>`})}}).addTo(map);
+const mk={};
 function drawDots(){
-  layer.clearLayers();
-  Object.entries(cities).forEach(([c,all])=>{
-    const vis=unitsAt(c);if(!vis.length)return;
-    const bs=[...new Set(vis.map(u=>u.b))],col=bs.length===1?css(BR[bs[0]][1]):'#18202a';
-    const sz=Math.round(18+Math.min(16,Math.sqrt(vis.length)*4)),on=c===selCity()||c===S.city;
-    const icon=L.divIcon({className:'pin'+(on?' on':''),iconSize:[sz,sz],html:`<span style="background:${col};width:${sz}px;height:${sz}px">${vis.length>1?vis.length:''}</span>`});
-    L.marker(CITY[c],{icon,title:`${c}: ${vis.length}`,riseOnHover:true,zIndexOffset:on?1000:0}).on('click',()=>{S.city=c;S.sel=null;drawTree();drawDots();drawCity()}).addTo(layer);
-  });
+  clusters.clearLayers();
+  const add=[];
+  U.forEach(u=>{if(!pos[u.id]||S.off.has(u.b))return;
+    const on=u.id===S.sel,s=sym(u,on?26:20);
+    const w=+(s.match(/width="([\d.]+)"/)||[0,30])[1],h=+(s.match(/height="([\d.]+)"/)||[0,24])[1];
+    const m=L.marker(pos[u.id],{b:u.b,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(on?' on':''),iconSize:[w,h],html:s})});
+    m.on('click',()=>select(u.id,false));mk[u.id]=m;add.push(m)});
+  clusters.addLayers(add);
 }
 function drawMap(){drawDots()}
-function flyTo(u){if(u.c&&CITY[u.c]&&!map.getBounds().pad(-0.1).contains(CITY[u.c]))map.flyTo(CITY[u.c],Math.max(map.getZoom(),7),{duration:.6})}
-
-function mapShown(){map.invalidateSize()}
+function flyTo(u){const m=mk[u.id];if(!m)return;if(map.getZoom()<10)map.flyTo(pos[u.id],10,{duration:.6});else clusters.zoomToShowLayer(m)}
+let mapReady=false;
+function mapShown(){map.invalidateSize();if(!mapReady){mapReady=true;map.setView([40.2,-3.7],6)}if(S.sel)flyTo(byId[S.sel])}
 const coordEl=document.getElementById('coord');
 const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),mi=Math.floor((a-d)*60),s=Math.round(((a-d)*60-mi)*60);return `${d}°${String(mi).padStart(2,'0')}'${String(s).padStart(2,'0')}"${v>=0?p:n}`};
 map.on('mousemove',e=>{coordEl.textContent=`${dms(e.latlng.lat,'N','S')}  ${dms(e.latlng.lng,'E','W')}`});
 map.on('mouseout',()=>{coordEl.textContent=''});
+

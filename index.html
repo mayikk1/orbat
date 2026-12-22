@@ -6,6 +6,7 @@
 <title>ORBAT·FAS · Orden de batalla de las Fuerzas Armadas</title>
 <meta name="claude:search" content="Prototipo de orden de batalla (ORBAT) interactivo de las Fuerzas Armadas españolas. Un árbol plegable de mandos y unidades con símbolos militares OTAN, enlazado a un mapa de España con Canarias, Ceuta y Melilla. Se puede buscar, filtrar por ejército y pulsar una unidad para ver su encuadramiento, ubicación y fuente.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500&family=Saira+Stencil+One&display=swap" rel="stylesheet">
 <style>
@@ -60,11 +61,10 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 .hide{display:none}
 </style>
 <main>
-<section aria-label="Árbol de unidades">
-<div class="bar"><input id="q" type="search" placeholder="Buscar unidad o ciudad…" aria-label="Buscar unidad o ciudad"></div>
+<section class="top" aria-label="Búsqueda y filtros">
+<div class="sbox"><input id="q" type="search" placeholder="Buscar unidad…" aria-label="Buscar unidad" autocomplete="off"><ul id="results" role="listbox" hidden></ul></div>
 <div class="bar" id="chips"></div>
 <p id="count"></p>
-<div id="tree"></div>
 </section>
 <style>
 #mapbox{position:relative}
@@ -152,17 +152,17 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 .foot{grid-column:1/-1;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 </style>
 <section id="mapbox" aria-label="Mapa de despliegue">
-<div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="map" aria-selected="true">1 · Mapa</button><button role="tab" data-v="chart" aria-selected="false">2 · Gráfico ORBAT</button></div>
-<div id="mapview" class="mv">
-<div id="map" role="region" aria-label="Mapa de despliegue"></div>
-<div class="jump"><button id="zesp">Península</button><button id="zcan">Canarias</button></div><div class="coord" id="coord" aria-hidden="true"></div>
-</div>
-<div id="chartview" hidden>
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="chart" aria-selected="true">1 · ORBAT</button><button role="tab" data-v="map" aria-selected="false">2 · Mapa</button></div>
+<div id="chartview">
 <div class="ctool"><button class="btn" id="cexp">Desplegar todo</button><button class="btn" id="ccol">Plegar</button><button class="btn" id="czout" aria-label="Reducir">−</button><button class="btn" id="czin" aria-label="Ampliar">+</button><span id="crumbs"></span></div>
 <div id="chartwrap"><div id="chart"></div></div>
 </div>
-<div id="card"><div><h2>Selecciona una unidad</h2><p class="path">Pulsa en el árbol, en una ciudad del mapa o en el gráfico ORBAT. En el gráfico, el botón de cada casilla despliega sus unidades y el doble clic la pone arriba. Cambia el fondo (satélite, mapa del IGN o callejero) con el botón de capas, arriba a la derecha del mapa.</p></div></div>
+<div id="mapview" class="mv" hidden>
+<div id="map" role="region" aria-label="Mapa de despliegue"></div>
+<div class="jump"><button id="zesp">Península</button><button id="zcan">Canarias</button></div><div class="coord" id="coord" aria-hidden="true"></div>
+</div>
 </section>
+<aside id="card" aria-live="polite"><div><h2>Selecciona una unidad</h2><p class="path">Pulsa en una casilla del gráfico o en una unidad del mapa. El botón de cada casilla despliega sus unidades; el doble clic la pone arriba.</p></div></aside>
 <p class="foot">Estructura orgánica según fuentes públicas (F1–F10 del documento de trabajo). Ubicaciones a nivel de ciudad. Punto verde: verificado; gris: a verificar; ámbar: dudoso. Proyecto personal sin relación oficial con el Ministerio de Defensa. Símbolos generados con milsymbol (APP-6/MIL-STD-2525).</p>
 </main>
 <style>
@@ -202,9 +202,31 @@ header p{font:400 12px var(--mono);letter-spacing:.04em;color:var(--hdsub);margi
 .leaflet-container{font-family:var(--mono)}
 .leaflet-bar a,.leaflet-control-layers{border-radius:0!important}
 .foot{border-top:1px solid var(--uiline);color:var(--uiink)}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px 20px;max-width:1700px}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.top .bar{margin:0}
+#count{margin:0}
+.sbox{position:relative;flex:1 1 320px;max-width:520px}
+.sbox #q{width:100%}
+#results{position:absolute;left:0;right:0;top:100%;z-index:1500;list-style:none;margin:2px 0 0;padding:0;background:var(--panel);border:1px solid var(--uiline);max-height:60vh;overflow:auto}
+#results button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+#results button:hover,#results button:focus-visible{background:light-dark(#f2f3f4,#2a2d31)}
+#results .sym{width:36px;flex:none}
+#results small{display:block;color:var(--mute);font:12px var(--mono)}
+#mapbox{grid-column:1}
+#card{grid-column:2;align-self:start;position:sticky;top:12px;margin:0;max-height:calc(100vh - 24px);overflow:auto;flex-direction:column}
+#card .big{align-self:flex-start}
+.foot{grid-column:1/-1}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}#card{grid-column:1;position:static;max-height:none}}
+.umk{display:grid;place-items:center}
+.umk svg{display:block;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+.umk.on svg{filter:drop-shadow(0 0 2px var(--acc)) drop-shadow(0 0 2px var(--acc))}
+.clu span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%!important;color:#fff;font:500 13px var(--mono);border:2px solid #fff}
 </style>
 <link rel="stylesheet" href="tema.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.2.0/dist/milsymbol.js"></script>
 <script>
 // ---------- CIUDADES (centro aproximado, nivel ciudad) ----------
@@ -518,27 +540,17 @@ function sym(u,size){
 const S={open:new Set([roots[0].id,U[1].id]),sel:null,city:null,q:'',off:new Set()};
 roots.forEach(r=>S.open.add(r.id)); U.filter(u=>['EME','AJEMA','CGEA','ALFLOT','FUTER'].includes(u.s)).forEach(u=>S.open.add(u.id));
 
-// ---------- árbol ----------
-const tree=document.getElementById('tree');
+// ---------- filtros ----------
 const match=u=>!S.q||(u.n+' '+u.s+' '+u.c+' '+u.items.join(' ')).toLowerCase().includes(S.q);
-const visible=u=>!S.off.has(u.b)&&(match(u)||u.kids.some(visible));
-function li(u){
-  if(!visible(u)) return '';
-  const has=u.kids.some(visible),open=S.open.has(u.id)||!!S.q,[,ec]=estado(u);
-  return `<li><div class="row${S.sel===u.id?' sel':''}" data-id="${u.id}"><button class="tw" data-t="${u.id}" aria-label="${open?'Plegar':'Desplegar'} ${esc(u.n)}">${has?(open?'▾':'▸'):''}</button><span class="sym">${sym(u,18)}</span><span class="nm">${esc(u.n)}<small>${esc(u.c||'Sede por confirmar')}${u.items.length?' · '+u.items.length+' en dotación':''}</small></span><i class="dot ${ec}" title="${estado(u)[0]}"></i></div>${has&&open?`<ul>${u.kids.map(li).join('')}</ul>`:''}</li>`;
-}
-function drawTree(){tree.innerHTML=`<ul>${roots.map(li).join('')}</ul>`}
-tree.addEventListener('click',e=>{
-  const t=e.target.closest('[data-t]'); if(t&&t.textContent){const id=t.dataset.t;S.open.has(id)?S.open.delete(id):S.open.add(id);drawTree();return}
-  const r=e.target.closest('.row'); if(r) select(r.dataset.id,false);
-});
+const visible=u=>!S.off.has(u.b)||u.kids.some(visible);
+function drawTree(){}
 
-// ---------- mapa (Leaflet) ----------
-const map=L.map('map',{zoomControl:true,preferCanvas:false}).setView([40.2,-3.7],6);
+// ---------- mapa (Leaflet, una marca por unidad, agrupadas al alejarse) ----------
+const map=L.map('map',{zoomControl:true}).setView([40.2,-3.7],6);
 const ignWMTS=(layer,fmt)=>`https://www.ign.es/wmts/${layer}?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=${fmt}&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}`;
 const capas={
-  'Satélite (PNOA, IGN)':L.tileLayer(ignWMTS('pnoa-ma','OI.OrthoimageCoverage'),{maxZoom:19,attribution:'PNOA cedido por © <a href="https://www.scne.es/">Instituto Geográfico Nacional</a>'}),
   'Mapa base (IGN)':L.tileLayer(ignWMTS('ign-base','IGNBaseTodo'),{maxZoom:17,attribution:'© <a href="https://www.ign.es/">Instituto Geográfico Nacional</a>'}),
+  'Satélite (PNOA, IGN)':L.tileLayer(ignWMTS('pnoa-ma','OI.OrthoimageCoverage'),{maxZoom:19,attribution:'PNOA cedido por © <a href="https://www.scne.es/">Instituto Geográfico Nacional</a>'}),
   'Satélite mundial (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imágenes © Esri, Maxar, Earthstar Geographics'}),
   'Callejero (OpenStreetMap)':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}),
 };
@@ -549,27 +561,33 @@ document.getElementById('zcan').onclick=()=>map.setView([28.3,-15.6],7);
 document.getElementById('zesp').onclick=()=>map.setView([40.2,-3.7],6);
 
 const cities={};U.forEach(u=>{if(u.c&&CITY[u.c])(cities[u.c]=cities[u.c]||[]).push(u)});
-const unitsAt=c=>cities[c].filter(u=>!S.off.has(u.b)&&match(u));
+const unitsAt=c=>cities[c].filter(u=>!S.off.has(u.b));
 const selCity=()=>S.sel&&byId[S.sel].c;
-const layer=L.layerGroup().addTo(map);
+// varias unidades en la misma ciudad: se reparten en un pequeño círculo alrededor del punto
+const pos={};Object.values(cities).forEach(g=>g.forEach((u,i)=>{const [la,lo]=CITY[u.c];if(g.length===1){pos[u.id]=[la,lo];return}const a=2*Math.PI*i/g.length,r=0.0025*Math.sqrt(g.length);pos[u.id]=[la+r*Math.sin(a),lo+r*Math.cos(a)/Math.cos(la*Math.PI/180)]}));
+const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,spiderfyOnMaxZoom:true,
+  iconCreateFunction:c=>{const ms=c.getAllChildMarkers(),bs=[...new Set(ms.map(m=>m.options.b))],col=bs.length===1?css(BR[bs[0]][1]):'#2a2e1c',n=ms.length,sz=n<10?30:n<40?36:42;
+    return L.divIcon({className:'clu',iconSize:[sz,sz],html:`<span style="background:${col}">${n}</span>`})}}).addTo(map);
+const mk={};
 function drawDots(){
-  layer.clearLayers();
-  Object.entries(cities).forEach(([c,all])=>{
-    const vis=unitsAt(c);if(!vis.length)return;
-    const bs=[...new Set(vis.map(u=>u.b))],col=bs.length===1?css(BR[bs[0]][1]):'#18202a';
-    const sz=Math.round(18+Math.min(16,Math.sqrt(vis.length)*4)),on=c===selCity()||c===S.city;
-    const icon=L.divIcon({className:'pin'+(on?' on':''),iconSize:[sz,sz],html:`<span style="background:${col};width:${sz}px;height:${sz}px">${vis.length>1?vis.length:''}</span>`});
-    L.marker(CITY[c],{icon,title:`${c}: ${vis.length}`,riseOnHover:true,zIndexOffset:on?1000:0}).on('click',()=>{S.city=c;S.sel=null;drawTree();drawDots();drawCity()}).addTo(layer);
-  });
+  clusters.clearLayers();
+  const add=[];
+  U.forEach(u=>{if(!pos[u.id]||S.off.has(u.b))return;
+    const on=u.id===S.sel,s=sym(u,on?26:20);
+    const w=+(s.match(/width="([\d.]+)"/)||[0,30])[1],h=+(s.match(/height="([\d.]+)"/)||[0,24])[1];
+    const m=L.marker(pos[u.id],{b:u.b,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(on?' on':''),iconSize:[w,h],html:s})});
+    m.on('click',()=>select(u.id,false));mk[u.id]=m;add.push(m)});
+  clusters.addLayers(add);
 }
 function drawMap(){drawDots()}
-function flyTo(u){if(u.c&&CITY[u.c]&&!map.getBounds().pad(-0.1).contains(CITY[u.c]))map.flyTo(CITY[u.c],Math.max(map.getZoom(),7),{duration:.6})}
-
-function mapShown(){map.invalidateSize()}
+function flyTo(u){const m=mk[u.id];if(!m)return;if(map.getZoom()<10)map.flyTo(pos[u.id],10,{duration:.6});else clusters.zoomToShowLayer(m)}
+let mapReady=false;
+function mapShown(){map.invalidateSize();if(!mapReady){mapReady=true;map.setView([40.2,-3.7],6)}if(S.sel)flyTo(byId[S.sel])}
 const coordEl=document.getElementById('coord');
 const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),mi=Math.floor((a-d)*60),s=Math.round(((a-d)*60-mi)*60);return `${d}°${String(mi).padStart(2,'0')}'${String(s).padStart(2,'0')}"${v>=0?p:n}`};
 map.on('mousemove',e=>{coordEl.textContent=`${dms(e.latlng.lat,'N','S')}  ${dms(e.latlng.lng,'E','W')}`});
 map.on('mouseout',()=>{coordEl.textContent=''});
+
 // ---------- ficha ----------
 const card=document.getElementById('card');
 card.addEventListener('click',e=>{
@@ -600,7 +618,7 @@ function drawCity(){
 
 // ---------- gráfico ORBAT ----------
 const chartEl=document.getElementById('chart'),crumbs=document.getElementById('crumbs');
-S.croot=roots[0].id;S.copen=new Set([roots[0].id]);S.view='map';S.zoom=1;S.center=true;
+S.croot=roots[0].id;S.copen=new Set([roots[0].id]);S.view='chart';S.zoom=1;S.center=true;
 function chartFrom(id){
   const u=byId[id];S.croot=u.kids.length?id:(u.p||id);S.copen.add(S.croot);
   S.center=true;setView('chart');
@@ -653,14 +671,13 @@ function setView(v){
   document.getElementById('mapview').hidden=v!=='map';document.getElementById('chartview').hidden=v!=='chart';
   if(v==='map')mapShown();else drawChart();
 }
-tabs.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){setView(b.dataset.v);try{history.replaceState(null,'',b.dataset.v==='chart'?'#grafico':location.pathname+location.search)}catch(_){}}});
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){setView(b.dataset.v);try{history.replaceState(null,'',b.dataset.v==='map'?'#mapa':location.pathname+location.search)}catch(_){}}});
 
 function select(id,fromCard,fromChart){
   S.sel=id;S.city=null;let p=byId[id].p;while(p){S.open.add(p);p=byId[p].p}
   if(S.view==='chart'&&!fromChart){const u=byId[id];const inChart=(()=>{let x=u;while(x){if(x.id===S.croot)return true;x=x.p&&byId[x.p]}return false})();
     if(!inChart||true){let q=u.p;while(q){S.copen.add(q);if(q===S.croot)break;q=byId[q].p} if(!inChart){S.croot=u.kids.length?u.id:(u.p||u.id);S.center=true}}}
   drawTree();drawDots();drawCard();drawChart();if(S.view==='map')flyTo(byId[id]);
-  if(fromCard){const r=tree.querySelector(`.row[data-id="${id}"]`);r&&r.scrollIntoView({block:'nearest'})}
   if(S.view==='chart'&&!fromChart){const b=chartEl.querySelector(`.cbox[data-id="${id}"]`);b&&b.scrollIntoView({block:'nearest',inline:'center'})}
   window.claude?.hot?.snapshot(()=>({sel:S.sel,open:[...S.open]}));
 }
@@ -669,12 +686,26 @@ function select(id,fromCard,fromChart){
 const chips=document.getElementById('chips');
 chips.innerHTML=Object.entries(BR).map(([k,[n,v]])=>`<button class="chip" data-b="${k}" aria-pressed="true"><i style="background:var(${v})"></i>${n}</button>`).join('');
 chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const b=c.dataset.b;S.off.has(b)?S.off.delete(b):S.off.add(b);c.setAttribute('aria-pressed',!S.off.has(b));drawTree();drawDots();drawChart()});
-document.getElementById('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();drawTree();drawDots();drawChart()});
+const qEl=document.getElementById('q'),resEl=document.getElementById('results');
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function drawResults(){
+  const q=norm(qEl.value.trim());
+  if(q.length<2){resEl.hidden=true;resEl.innerHTML='';S.q='';drawChart();return}
+  S.q=qEl.value.trim().toLowerCase();
+  const hits=U.filter(u=>!S.off.has(u.b)&&norm(u.n+' '+u.s+' '+u.c+' '+u.items.join(' ')).includes(q)).slice(0,15);
+  resEl.innerHTML=hits.length?hits.map(u=>`<li><button data-pick="${u.id}"><span class="sym">${sym(u,16)}</span><span>${esc(u.n)}<small>${esc(u.s)} · ${esc(u.c||'sede por confirmar')}${u.p?' · '+esc(byId[u.p].s):''}</small></span></button></li>`).join(''):'<li style="padding:8px;color:var(--mute)">Sin resultados</li>';
+  resEl.hidden=false;drawChart();
+}
+function pick(id){qEl.value='';S.q='';resEl.hidden=true;select(id,false)}
+qEl.addEventListener('input',drawResults);
+qEl.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=resEl.querySelector('[data-pick]');if(b){e.preventDefault();pick(b.dataset.pick)}}if(e.key==='Escape'){qEl.value='';drawResults()}});
+resEl.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)pick(b.dataset.pick)});
+document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))resEl.hidden=true});
 document.getElementById('count').textContent=`${U.length} unidades · ${U.filter(u=>u.ok).length} verificadas · ${U.filter(u=>u.dud).length} dudosas`;
 
 addEventListener('claude:export',e=>e.detail.setRows('#tree',U.map(u=>({Unidad:u.n,Abreviatura:u.s,Depende:u.p?byId[u.p].n:'',Ejército:BR[u.b][0],Ubicación:u.c,Fuente:u.src,Estado:estado(u)[0],Dotación:u.items.join('; ')}))));
-const start=d=>{if(d&&d.sel&&byId[d.sel]){S.sel=d.sel;(d.open||[]).forEach(i=>S.open.add(i))}roots.forEach(r=>r.kids.forEach(k=>S.copen.add(k.id)));drawTree();drawMap();drawCard();if(location.hash==='#grafico')setView('chart')};
-addEventListener('hashchange',()=>setView(location.hash==='#grafico'?'chart':'map'));
+const start=d=>{if(d&&d.sel&&byId[d.sel]){S.sel=d.sel;(d.open||[]).forEach(i=>S.open.add(i))}roots.forEach(r=>r.kids.forEach(k=>S.copen.add(k.id)));drawTree();drawMap();drawCard();setView(location.hash==='#mapa'?'map':'chart')};
+addEventListener('hashchange',()=>setView(location.hash==='#mapa'?'map':'chart'));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 const redraw=()=>{for(const k in symCache)delete symCache[k];drawTree();drawCard();drawChart()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
