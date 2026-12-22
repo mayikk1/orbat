@@ -35,7 +35,7 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
   Unidad Militar de Emergencias;UME;hq;-;Torrejón de Ardoz;;Dependencia orgánica y operativa por confirmar;
 #et
   Ejército de Tierra;ET;hq;-;Madrid;F4, F2;;
-    Regimiento de Infantería «Inmemorial del Rey» n.º 1;RI 1;inf;G;Madrid;F4, F2;;
+    Regimiento de Infantería «Inmemorial del Rey» n.º 1;RI 1;inf;G;Madrid;F4, F2, F17 ✓;;
     Cuartel General Terrestre de Alta Disponibilidad;CGTAD;hq;-;Valencia;F4, F2;;
       Batallón del Cuartel General del CGTAD;BCG;hq;F;Bétera;F4;;
       Batallón de Policía Militar;BPM;pm;F;Bétera;F4;;
@@ -43,7 +43,7 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
       Regimiento de Transmisiones n.º 22;RT 22;trans;G;Pozuelo de Alarcón;F4, F2;Batallones en Pozuelo, Sevilla, Barcelona, A Coruña y Santa Cruz de Tenerife;
       Regimiento de Guerra Electrónica n.º 32;REWS 32;ge;G;Dos Hermanas;F4, F2;;
     Fuerza Terrestre;FUTER;hq;-;Sevilla;F4, F2;;
-      División «Castillejos»;DIV CAS;hq;I;Huesca;F4;;
+      División «Castillejos»;DIV CAS;hq;I;Huesca;F4, F17 ✓;Cuartel General en Huesca, confirmado en la web del Ejército;
         Brigada «Aragón» I;BRI I;mec;H;Zaragoza;F4, F2;;
           Regimiento Acorazado «Pavía» n.º 4;RAC 4;acor;G;Zaragoza;F4;;
           Regimiento de Infantería «Arapiles» n.º 62;RI 62;inf;G;Sant Climent Sescebes;F4;;
@@ -58,14 +58,14 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
           Grupo de Artillería de Campaña II;GACA II;art;F;Viator;F4;;
           Bandera de Zapadores II;BZAP II;ing;F;Viator;F4;;
           Grupo Logístico II;GL II;log;F;Viator;F4;;
-        Brigada «Galicia» VII;BRI VII;inf;H;Pontevedra;F4, F2;;
-          Regimiento de Caballería «Farnesio» n.º 12;RC 12;cab;G;Santovenia de Pisuerga;F4;;
+        Brigada «Galicia» VII;BRI VII;inf;H;Pontevedra;F4, F2, F17 ✓;;
+          Regimiento de Caballería «Farnesio» n.º 12;RC 12;cab;G;Santovenia de Pisuerga;F4, F17 ✓;;
           Regimiento de Infantería «Príncipe» n.º 3;RI 3;inf;G;Siero;F4;;
-          Regimiento de Infantería «Isabel la Católica» n.º 29;RI 29;inf;G;Pontevedra;F4;;
+          Regimiento de Infantería «Isabel la Católica» n.º 29;RI 29;inf;G;Pontevedra;F4, F17 ✓;;
           Grupo de Artillería de Campaña VII;GACA VII;art;F;Pontevedra;F4;;
           Batallón de Ingenieros VII;BING VII;ing;F;Pontevedra;F4;;
           Grupo Logístico VII;GL VII;log;F;Pontevedra;F4;;
-        Brigada «Guzmán el Bueno» X;BRI X;mec;H;Cerro Muriano;F4, F2;;
+        Brigada «Guzmán el Bueno» X;BRI X;mec;H;Cerro Muriano;F4, F2, F17 ✓;Base de Cerro Muriano (Córdoba);
           Regimiento de Infantería «La Reina» n.º 2;RI 2;mec;G;Cerro Muriano;F4;;
           Regimiento Acorazado «Córdoba» n.º 10;RAC 10;acor;G;Cerro Muriano;F4;;
           Regimiento de Infantería «Garellano» n.º 45;RI 45;inf;G;Mungia;F4, F2;La imagen F4 pone n.º 65 por error;
@@ -86,7 +86,7 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
           Batallón de Ingenieros XII;BING XII;ing;F;Colmenar Viejo;F4;;
           Grupo Logístico XII;GL XII;log;F;Colmenar Viejo;F4;;
         Regimiento de Caballería «España» n.º 11;RC 11;cab;G;Zaragoza;F4;!F2 lo pone bajo el Mando de Apoyo a la Maniobra;
-        Regimiento de Transmisiones n.º 1;RT 1;trans;G;Huesca;F4;!F2 lo sitúa en Castrillo del Val, con un batallón en Huesca;
+        Regimiento de Transmisiones n.º 1;RT 1;trans;G;Huesca;F4, F17 ✓;En el Acuartelamiento Sancho Ramírez (Huesca), según la web del Ejército; F2 lo situaba en Castrillo del Val;
       División «San Marcial»;DIV SM;hq;I;Burgos;F4, F2;;
         Brigada «Almogávares» VI de Paracaidistas;BRIPAC;inf;H;Paracuellos de Jarama;F4, F2;;
           Regimiento de Infantería «Nápoles» n.º 4;RI 4;inf;G;Paracuellos de Jarama;F4;;
@@ -111,7 +111,7 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
         Regimiento de Operaciones de Información n.º 1;ROI 1;int;G;Valencia;F4, F2;;
       Mando de Apoyo a la Maniobra;MAM;hq;-;A Coruña;F4, F2;;
         Mando de Artillería de Campaña;MACA;art;H;San Andrés del Rabanedo;F4;;
-          Regimiento de Artillería de Costa n.º 4;RACTA 4;art;G;San Fernando;F4;;
+          Regimiento de Artillería de Costa n.º 4;RACTA 4;art;G;San Fernando;F4, F17 ✓;Acuartelamiento Camposoto (San Fernando);
           Regimiento de Artillería de Campaña n.º 11;RACA 11;art;G;Castrillo del Val;F4;Y El Ferral del Bernesga;
           Regimiento de Artillería Lanzacohetes de Campaña n.º 63;RALCA 63;art;G;Astorga;F4;Y San Andrés del Rabanedo;
         Mando de Artillería Antiaérea;MAAA;aaa;H;Madrid;F4;;
@@ -151,7 +151,7 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
         Regimiento de Ingenieros n.º 8;RING 8;ing;G;Melilla;F4;;
         Unidad Logística n.º 24;ULOG 24;log;F;Melilla;F4;;
       Comandancia General de Baleares;COMGEBAL;hq;-;Palma;F4, F2;;
-        Regimiento de Infantería «Palma» n.º 47;RI 47;inf;G;Palma;F4;;
+        Regimiento de Infantería «Palma» n.º 47;RI 47;inf;G;Palma;F4, F17 ✓;Acuartelamiento Jaime II (Palma);
       Brigada «Canarias» XVI;BRI XVI;inf;H;Las Palmas de Gran Canaria;F4, F2;;
         Grupo de Caballería Ligero Acorazado «Milán» XVI;GCLAC XVI;cab;F;Marines;F4, F2;!Ubicación rara para una unidad de Canarias: confirmar;
         Regimiento de Infantería «Soria» n.º 9;RI 9;inf;G;Puerto del Rosario;F4;;
@@ -171,13 +171,13 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
 #arm
   Armada;ARMADA;hq;-;Madrid;F5;;
     Flota;FLOTA;hq;-;Rota;F5 ✓;;
-      Cuartel General Marítimo de Alta Disponibilidad;CGMAD;hq;-;Rota;F5;Ubicación por confirmar;
+      Cuartel General Marítimo de Alta Disponibilidad;CGMAD;hq;-;Rota;F5, F16;Integrado en la Flota, en la provincia de Cádiz (Rota) según F16;
       Fuerza de Combate de Superficie;FUCOM;naval;-;;F5;Sede por confirmar;
         Grupo Anfibio y de Proyección de la Flota;GRUPFLOT;anf;-;Rota;F7 ✓;;LHD «Juan Carlos I» (L-61)|LPD «Galicia» (L-51)|LPD «Castilla» (L-52)|Grupo Naval de Playa
         31.ª Escuadrilla de Superficie;31 ESC;naval;-;Ferrol;F5 ✓;Confirmado por Iván;5 fragatas F-100 clase «Álvaro de Bazán» (F-101 a F-105)
         41.ª Escuadrilla de Escoltas;41 ESC;naval;-;Rota;F6 ✓;;«Santa María» (F-81)|«Victoria» (F-82)|«Numancia» (F-83)|«Reina Sofía» (F-84)|«Navarra» (F-85)|«Canarias» (F-86)
         Fuerza de Medidas Contraminas;FMCM;mcm;-;Cartagena;F5;;Cazaminas clase «Segura» (relación por verificar)|Unidad de Buceadores de Medidas Contraminas
-      Flotilla de Submarinos;FLOSUB;sub;-;Cartagena;F5, F8 ✓;;S-71 «Galerna»|S-81 «Isaac Peral»|S-82 «Narciso Monturiol» (en pruebas, sin entrega formal a dic. 2026)
+      Flotilla de Submarinos;FLOSUB;sub;-;Cartagena;F5, F8, F16 ✓;;S-71 «Galerna»|S-81 «Isaac Peral»|S-82 «Narciso Monturiol» (en pruebas, sin entrega formal a dic. 2026)
       Flotilla de Aeronaves;FLOAN;aero;-;Rota;F9;;
         4.ª Escuadrilla de Aeronaves;4 ESC;aero;-;Rota;F9;Verificado por Iván;Cessna Citation II y VII
         9.ª Escuadrilla de Aeronaves;9 ESC;ala;-;Rota;F9;Verificado por Iván;AV-8B+ Harrier II
@@ -188,11 +188,11 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
       Fuerza de Infantería de Marina;FIM;im;-;San Fernando;F10;;
         Brigada de Infantería de Marina «Tercio de Armada»;BRIMAR;im;H;San Fernando;F10 ✓;;
         Fuerza de Protección;FUPRO;im;-;;F10;Sede por confirmar;
-          Tercio del Norte;TERNOR;im;G;Ferrol;F10;;
-          Tercio del Sur;TERSUR;im;G;San Fernando;F10;;
-          Tercio de Levante;TERLEV;im;G;Cartagena;F10;;
-          Agrupación de Madrid;AGRUMAD;im;F;Madrid;F10;;
-        Fuerza de Guerra Naval Especial;FGNE;sof;-;;F10;Sede por confirmar;
+          Tercio del Norte;TERNOR;im;G;Ferrol;F10, F16 ✓;;
+          Tercio del Sur;TERSUR;im;G;San Fernando;F10, F16 ✓;;
+          Tercio de Levante;TERLEV;im;G;Cartagena;F10, F16 ✓;;
+          Agrupación de Madrid;AGRUMAD;im;F;Madrid;F10, F16 ✓;;
+        Fuerza de Guerra Naval Especial;FGNE;sof;-;Cartagena;F10, F16;La web de la Armada sitúa en Cartagena a su antecesor, el Mando de Guerra Naval Especial (página antigua);
       Fuerza de Acción Marítima;FAM;naval;-;;F5;Sede por confirmar;Estaciones navales: Algeciras, Alicante, Almería, Barcelona, Bilbao, Cádiz, Cartagena, Ceuta, Ferrol, A Coruña, Gijón, Huelva, Las Palmas, Mahón, Málaga, Melilla, Miño, Mallorca, Tenerife, Santander, San Sebastián, Sevilla, Tarragona, Valencia y Vigo
         Mando Naval de Canarias;MNCAN;hq;-;Las Palmas de Gran Canaria;F5;;
         Mando de Acción Marítima de Cádiz;MAMCAD;naval;-;Cádiz;F5;;
@@ -200,9 +200,9 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
         Mando de Acción Marítima de Ferrol;MAMFER;naval;-;Ferrol;F5;;
         Mando de Acción Marítima de Canarias;MAMCAN;naval;-;Las Palmas de Gran Canaria;F5;;
         Sector Naval de Baleares;SECNABAL;naval;-;Palma;F5;;
-        Buque Escuela «Juan Sebastián de Elcano»;ELCANO;naval;-;Cádiz;F5;;
-        Centro de Buceo de la Armada;CBA;naval;-;Cartagena;F5;;
-        Instituto Hidrográfico de la Marina;IHM;naval;-;Cádiz;F5;;
+        Buque Escuela «Juan Sebastián de Elcano»;ELCANO;naval;-;Cádiz;F5, F16 ✓;;
+        Centro de Buceo de la Armada;CBA;naval;-;Cartagena;F5, F16 ✓;;
+        Instituto Hidrográfico de la Marina;IHM;naval;-;Cádiz;F5, F16 ✓;;
       Centro de Evaluación y Certificación para el Combate;CEVACO;naval;-;Rota;F5;;
       Centro de Doctrina de la Flota;CEFLOT;naval;-;Rota;F5;;
 #ea
