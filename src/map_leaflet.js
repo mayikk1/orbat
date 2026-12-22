@@ -26,9 +26,9 @@ function drawDots(){
   clusters.clearLayers();
   const add=[];
   U.forEach(u=>{if(!pos[u.id]||S.off.has(u.b))return;
-    const on=u.id===S.sel,s=sym(u,on?26:20);
-    const w=+(s.match(/width="([\d.]+)"/)||[0,30])[1],h=+(s.match(/height="([\d.]+)"/)||[0,24])[1];
-    const m=L.marker(pos[u.id],{b:u.b,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(on?' on':''),iconSize:[w,h],html:s})});
+    const on=u.id===S.sel,e=escFile(u);let html,w,h;
+    if(e){w=h=on?44:32;html=emb(u,w,'mesc')}else{html=sym(u,on?26:20);w=+(html.match(/width="([\d.]+)"/)||[0,30])[1];h=+(html.match(/height="([\d.]+)"/)||[0,24])[1]}
+    const m=L.marker(pos[u.id],{b:u.b,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(e?' e':'')+(on?' on':''),iconSize:[w,h],html})});
     m.on('click',()=>select(u.id,false));mk[u.id]=m;add.push(m)});
   clusters.addLayers(add);
 }

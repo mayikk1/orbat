@@ -8,7 +8,8 @@ function drawCard(){
   const u=byId[S.sel];if(!u)return;
   const path=[];let p=u.p&&byId[u.p];while(p){path.unshift(p);p=p.p&&byId[p.p]}
   const [et,ec]=estado(u);
-  card.innerHTML=`<span class="big">${sym(u,34)}</span><div><h2>${esc(u.n)}</h2><p class="path">${path.length?path.map(a=>`<button class="crumb" data-go="${a.id}">${esc(a.s)}</button>`).join(' › '):'Nivel superior'}</p>
+  const ef=!window.NOESC&&escFile(u);
+  card.innerHTML=`<div class="chead">${ef?`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(ef)}" title="Escudo en Wikimedia Commons">${emb(u,72,'cesc-big')}</a>`:''}<span class="big">${sym(u,34)}</span></div><div><h2>${esc(u.n)}</h2><p class="path">${path.length?path.map(a=>`<button class="crumb" data-go="${a.id}">${esc(a.s)}</button>`).join(' › '):'Nivel superior'}</p>
   <p><b>Ubicación:</b> ${esc(u.c||'Por confirmar')}</p>
   <p><b>Fuente:</b> ${esc(u.src||'pendiente')} <span class="est ${ec}">${et}</span></p>
   ${u.note?`<p class="note">${esc(u.note)}</p>`:''}
@@ -37,7 +38,7 @@ function cbox(u){
   const kv=u.kids.filter(visible),open=S.copen.has(u.id),[,ec]=estado(u);
   return `<div class="cbox ${u.b}${S.sel===u.id?' sel':''}${match(u)&&S.q?' hit':''}" data-id="${u.id}" tabindex="0">
     <span class="csym">${sym(u,24)}</span><span class="ctx"><b>${esc(u.s)}</b><span>${esc(u.n)}</span><small>${esc(u.c||'Sede por confirmar')}</small></span>
-    <i class="dot ${ec}"></i>${kv.length?`<button class="tg" data-tg="${u.id}" aria-label="${open?'Plegar':'Desplegar'}">${open?'−':'+'+kv.length}</button>`:''}</div>`;
+    ${emb(u,30,'cesc')}<i class="dot ${ec}"></i>${kv.length?`<button class="tg" data-tg="${u.id}" aria-label="${open?'Plegar':'Desplegar'}">${open?'−':'+'+kv.length}</button>`:''}</div>`;
 }
 // los dos primeros niveles se abren en horizontal; por debajo, en columna como en los ORBAT clásicos
 function cnode(u,d){
@@ -103,7 +104,7 @@ function drawResults(){
   if(q.length<2){resEl.hidden=true;resEl.innerHTML='';S.q='';drawChart();return}
   S.q=qEl.value.trim().toLowerCase();
   const hits=U.filter(u=>!S.off.has(u.b)&&norm(u.n+' '+u.s+' '+u.c+' '+u.items.join(' ')).includes(q)).slice(0,15);
-  resEl.innerHTML=hits.length?hits.map(u=>`<li><button data-pick="${u.id}"><span class="sym">${sym(u,16)}</span><span>${esc(u.n)}<small>${esc(u.s)} · ${esc(u.c||'sede por confirmar')}${u.p?' · '+esc(byId[u.p].s):''}</small></span></button></li>`).join(''):'<li style="padding:8px;color:var(--mute)">Sin resultados</li>';
+  resEl.innerHTML=hits.length?hits.map(u=>`<li><button data-pick="${u.id}"><span class="sym">${sym(u,16)}</span>${emb(u,24,'resc')}<span>${esc(u.n)}<small>${esc(u.s)} · ${esc(u.c||'sede por confirmar')}${u.p?' · '+esc(byId[u.p].s):''}</small></span></button></li>`).join(''):'<li style="padding:8px;color:var(--mute)">Sin resultados</li>';
   resEl.hidden=false;drawChart();
 }
 function pick(id){qEl.value='';S.q='';resEl.hidden=true;select(id,false)}

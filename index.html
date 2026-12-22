@@ -163,7 +163,7 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 </div>
 </section>
 <aside id="card" aria-live="polite"><div><h2>Selecciona una unidad</h2><p class="path">Pulsa en una casilla del gráfico o en una unidad del mapa. El botón de cada casilla despliega sus unidades; el doble clic la pone arriba.</p></div></aside>
-<p class="foot">Estructura orgánica según fuentes públicas (F1–F10 del documento de trabajo). Ubicaciones a nivel de ciudad. Punto verde: verificado; gris: a verificar; ámbar: dudoso. Proyecto personal sin relación oficial con el Ministerio de Defensa. Símbolos generados con milsymbol (APP-6/MIL-STD-2525).</p>
+<p class="foot">Estructura orgánica según fuentes públicas (F1–F10 del documento de trabajo). Ubicaciones a nivel de ciudad. Punto verde: verificado; gris: a verificar; ámbar: dudoso. Proyecto personal sin relación oficial con el Ministerio de Defensa. Símbolos generados con milsymbol (APP-6/MIL-STD-2525). Escudos y emblemas: Wikimedia Commons (cada escudo enlaza a su ficha y licencia).</p>
 </main>
 <style>
 :root{--mono:"IBM Plex Mono",ui-monospace,monospace}
@@ -223,6 +223,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px 20px;max-wi
 .umk svg{display:block;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 .umk.on svg{filter:drop-shadow(0 0 2px var(--acc)) drop-shadow(0 0 2px var(--acc))}
 .clu span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%!important;color:#fff;font:500 13px var(--mono);border:2px solid #fff}
+
+.cesc{flex:none;width:30px;height:30px;object-fit:contain;margin-right:4px}
+.chead{display:flex;align-items:center;gap:14px}
+.cesc-big{width:72px;height:72px;object-fit:contain;display:block}
+.resc{width:24px;height:24px;object-fit:contain;flex:none}
+.umk.e img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #0006)}
+.umk.e.on img{filter:drop-shadow(0 0 3px var(--acc)) drop-shadow(0 0 2px var(--acc))}
 </style>
 <link rel="stylesheet" href="tema.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -498,6 +505,47 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
       Centro Logístico de Material de Apoyo;CLOMA;log;-;Getafe;F11, F12;;
       Centro Logístico de Transmisiones;CLOTRA;trans;-;Getafe;F11, F12;;
 `;
+// ---------- ESCUDOS (archivos de Wikimedia Commons; clave = rama:abreviatura) ----------
+// Fuente: es.wikipedia.org/wiki/Anexo:Escudos_y_emblemas_de_las_Fuerzas_Armadas_de_España
+const ESC={
+'conj:FAS':'Emblem_of_the_Spanish_Armed_Forces.svg','conj:EMAD':'Coat_of_Arms_of_the_Spanish_Defence_Staff-EMAD.svg','conj:MOPS':'Coat_of_Arms_of_the_Spanish_Armed_Forces_Operations_Command.svg','conj:MCCE':'Coat_of_Arms_of_the_Spanish_Joint_Cyberspace_Command.svg',
+'ume:UME':'Coat_of_Arms_of_the_UME.svg',
+'et:EME':'Emblem_of_the_Spanish_Army.svg','et:RI 1':"Coat_of_Arms_of_the_1st_King's_Immemorial_Infantry_Regiment_of_AHQ.svg",'et:CGTAD':'Coat_of_Arms_of_the_Spanish_Army_High_Readiness_Land_Headquarters.svg','et:BCG':'Coat_of_Arms_of_the_High_Readiness_Land_Headquarters_Battalion.svg','et:BPM':'Coat_of_Arms_of_the_1st_Military_Police_Battalion.svg',
+'et:JCISAT':'Coat_of_Arms_of_the_Spanish_Army_CIS_Command.svg','et:RT 22':'Coat_of_Arms_of_the_22nd_Signal_Regiment.svg','et:REWS 32':'Coat_of_Arms_of_the_32nd_Electronic_Warfare_Regiment.svg',
+'et:FUTER':'Coat_of_arms_of_the_Spanish_Army_Land_Force.svg','et:DIV CAS':'Coat_of_Arms_of_the_Division_Castillejos.svg','et:DIV SM':'Coat_of_Arms_of_Division_San_Marcial.svg',
+'et:BRI I':'Coat_of_Arms_of_the_1st_Brigate_Aragón_(Polyvalent_Brigade).svg','et:RAC 4':'Coat_of_Arms_of_the_4th_Armored_Regiment_Pavia_(2015).svg','et:RI 62':'Coat_of_Arms_of_the_62nd_Infantry_Regiment_Arapiles.svg','et:RI 63':'Coat_of_Arms_of_the_63rd_Infantry_Regiment_Barcelona.svg','et:RACA 20':'Coat_of_Arms_of_the_20th_Field_Artillery_Regiment.svg','et:BING I':'Coat_of_Arms_of_the_1st_Engineer_Battalion.svg','et:GL I':'Coat_of_Arms_of_the_1st_Logistics_Group.svg',
+'et:BRILEG':'Coat_of_Arms_of_the_2nd_Spanish_Legion_Brigade_King_Alfonso_XIII_(Polyvalent_Brigade).svg','et:GCLAC II':'Coat_of_Arms_of_the_2nd_Spanish_Legion_Light_Armored_Cavalry_Group_Catholic_Monarchs.svg','et:III TERCIO':'Coat_of_Arms_of_the_3rd_Spanish_Legion_Tercio_Don_Juan_de_Austria.svg','et:IV TERCIO':'Coat_of_Arms_of_the_4th_Spanish_Legion_Tercio_Alexander_Farnese.svg','et:GACA II':'Coat_of_Arms_of_the_2nd_Spanish_Legion_Field_Artillery_Battalion.svg','et:BZAP II':'Coat_of_Arms_of_the_2nd_Spanish_Legion_Military_Engineering_Batalion.svg','et:GL II':'Coat_of_Arms_of_the_2nd_Spanish_Legion_Logistics_Group.svg',
+'et:BRI VII':'Coat_of_Arms_of_the_7th_Brigade_Galicia_(Polyvalent_Brigade).svg','et:RC 12':'Coat_of_Arms_of_the_12th_Cavalry_Regiment_Farnesio.svg','et:RI 3':'Coat_of_Arms_of_the_3rd_Infantry_Regiment_Príncipe.svg','et:RI 29':'Coat_of_Arms_of_the_29th_Light_Infantry_Regiment_Isabel_la_Católica_(common_variant).svg','et:GACA VII':'Coat_of_Arms_of_the_7th_GACA.svg','et:BING VII':'Coat_of_Arms_of_the_7th_Military_Engineering_Battalion.svg','et:GL VII':'Coat_of_Arms_of_the_7th_Logistics_Air-transportable_Group.svg',
+'et:BRI X':'Coat_of_Arms_of_the_10th_Brigade_Guzmán_el_Bueno_(Polyvalent_Brigade).svg','et:RI 2':'Coat_of_Arms_of_2nd_Infantry_Regiment_La_Reina.svg','et:RAC 10':'Coat_of_Arms_of_the_10th_Armored_Regiment_Córdoba_(2015).svg','et:RI 45':'Coat_of_Arms_of_the_45th_Infantry_Regiment_Garellano.svg','et:GACA X':'Coat_of_Arms_of_the_10th_Field_Artillery_Battalion.svg','et:BING X':'Coat_of_Arms_of_the_10th_Military_Engineering_Battalion.svg','et:GL X':'Coat_of_Arms_of_the_10th_Logistics_Group.svg',
+'et:BRI XI':'Coat_of_Arms_of_the_11th_Brigade_Extremadura_(Polyvalent_Brigade).svg','et:RI 6':'Coat_of_Arms_of_the_6th_Infantry_Regiment_Saboya.svg','et:RAC 16':'Coat_of_arms_of_the_16th_Armored_Regiment_Castilla_(2015).svg','et:RI 67':'Coat_of_Arms_of_the_67th_Infantry_Regiment.svg','et:GACA XI':'Coat_of_Arms_of_the_11th_Field_Artillery_Battalion.svg','et:BING XI':'Coat_of_Arms_of_the_11th_Military_Engineering_Battalion.svg','et:GL XI':'Coat_of_Arms_of_the_11th_Logistics_Group.svg',
+'et:BRI XII':'Coat_of_Arms_of_the_12th_Brigade_Guadarrama_(Polyvalent_Brigade).svg','et:RI 31':'Coat_of_Arms_of_the_31st_Mechanized_Infantry_Regiment_Asturias.svg','et:RAC 61':'Coat_of_Arms_of_the_61st_Armoured_Infantry_Regiment_Alcázar_de_Toledo.svg','et:GACA XII':'Coat_of_Arms_of_the_12th_Self_Propelled_Field_Artillery_Battalion.svg','et:BING XII':'Coat_of_Arms_of_the_12th_Military_Engineering_Battalion.svg','et:GL XII':'Coat_of_Arms_of_the_12th_Logistics_Group.svg',
+'et:RC 11':'Coat_of_Arms_of_the_11th_Light_Armored_Cavalry_Regiment_España.svg','et:RT 1':'Coat_of_Arms_of_the_1st_Signal_Regiment.svg',
+'et:BRIPAC':'Coat_of_Arms_of_the_6th_Airborne_Brigade_Almogávares_(Polyvalent_Brigade).svg','et:RI 4':'Coat_of_Arms_of_the_4th_Parachute_Infantry_Regiment_Napoles.svg','et:RI 5':'Coat_of_Arms_of_the_5th_Infantry_Regiment_Zaragoza.svg','et:RC 8':'Coat_of_Arms_of_the_8th_Light_Armoured_Cavalry_Regiment_Lusitania.svg','et:GACA VI':'Coat_of_Arms_of_the_6th_GACAPAC.svg','et:BING VI':'Coat_of_Arms_of_the_6th_Parachute_Engineer_Battalion.svg','et:GL VI':'Coat_of_Arms_of_the_6th_Parachute_Logistic_Battalion.svg',
+'et:MTM':'Emblem_of_the_Spanish_Army_Mountain_Forces.svg','et:RCZM 64':'Coat_of_Arms_of_the_64th_Regiment_of_Mountain_Hunters_Galicia.svg','et:RCZM 66':'Coat_of_Arms_of_the_66th_Infantry_Regiment_America.svg',
+'et:MOE':'Coat_of_Arms_of_the_Spanish_Army_Special_Operations_Force_Command.svg','et:GOE III':'Coat_of_Arms_of_the_3rd_Special_Operations_Group_Valencia.svg','et:GOE IV':'Coat_of_Arms_of_the_4th_Special_Operations_Group_Tercio_del_Ampurdán.svg','et:GOE XIX':'Coat_of_Arms_of_the_19th_Special_Operations_Group_Maderal_Oleaga.svg',
+'et:FAMET':'Coat_of_Arms_of_the_FAMET.svg','et:BHELA I':'Coat_of_Arms_of_the_1st_Attack_Helicopter_Battalion.svg','et:BHELEME II':'Coat_of_Arms_of_the_2nd_Emergency_Helicopter_Battalion.svg','et:BHELMA III':'Coat_of_Arms_of_the_3rd_Maneuver_Helicopter_Battalion.svg','et:BHELMA IV':'Coat_of_Arms_of_the_4th_Maneuver_Helicopter_Battalion.svg','et:BHELTRA V':'Coat_of_Arms_of_the_5th_Transport_Helicopter_Battalion.svg','et:BHELMA VI':'Coat_of_Arms_of_the_6th_Maneuver_Helicopter_Battalion.svg',
+'et:ROI 1':'Coat_of_Arms_of_the_Spanish_Army_1st_Information_Operations_Regiment.svg','et:RIN 1':'Coat_of_Arms_of_the_Spanish_Army_1st_Intelligence_Regiment.svg','et:RNBQ 1':'Coat_of_Arms_of_the_1st_NBC-Defense_Regiment_Valencia.svg',
+'et:MACA':'Coat_of_Arms_of_the_Spanish_Army_Field_Artillery_Command.svg','et:RACTA 4':'Coat_of_Arms_of_the_4th_Coastal_Artillery_Regiment.svg','et:RACA 11':'Coat_of_Arms_of_the_11th_Field_Artillery_Regiment.svg','et:RALCA 63':'Coat_of_Arms_of_the_63rd_Rocket_Artillery_Regiment.svg',
+'et:MAAA':'Coat_of_Arms_of_the_Spanish_Army_Air_Defence_Command.svg','et:RAAA 71':'Coat_of_Arms_of_the_71st_Air_Defence_Artillery_Regiment.svg','et:RAAA 73':'Coat_of_Arms_of_the_73rd_Air_Defence_Artillery_Regiment.svg','et:RAAA 74':'Coat_of_Arms_of_the_74th_Air_Defence_Artillery_Regiment.svg','et:RAAA 94':'Coat_of_Arms_of_the_94th_Air_Defence_Artillery_Regiment.svg',
+'et:MING':'Coat_of_Arms_of_the_Spanish_Army_Engineer_Command.svg','et:RING 1':'Coat_of_Arms_of_the_1st_Engineer_Regiment.svg','et:REI 11':'Coat_of_Arms_of_the_11th_Engineer_Regiment.svg','et:RPEI 12':'Coat_of_Arms_of_the_12th_Bridge_Engineer_Regiment.svg',
+'et:MATRANS':'Coat_of_Arms_of_the_Spanish_Army_Signal_Command.svg','et:RT 21':'Coat_of_Arms_of_the_21st_Signals_Regiment.svg','et:REWS 31':'Coat_of_Arms_of_the_31st_Electronic_Warfare_Regiment.svg',
+'et:BRILOG':'Coat_of_Arms_of_the_Spanish_Army_Logistic_Brigade.svg','et:AALOG 11':'Coat_of_Arms_of_the_11th_Logistics_Support_Group.svg','et:AALOG 21':'Coat_of_Arms_of_the_21st_Logistics_Support_Group.svg','et:AALOG 41':'Coat_of_Arms_of_the_41st_Logistics_Support_Group.svg','et:AALOG 61':'Coat_of_Arms_of_the_61st_Logistics_Support_Group.svg','et:AALOG 81':'Coat_of_Arms_of_the_81st_Logistics_Support_Group.svg','et:AGTP 1':'Coat_of_Arms_of_the_Spanish_Army_Transport_Group.svg','et:AGRUSAN 1':'Coat_of_Arms_of_the_1st_Spanish_Army_Health_Services_Group.svg',
+'et:MCANA':'Coat_of_Arms_of_Canarias_Forces_Command.svg','et:COMGECEU':'Coat_of_Arms_of_Ceuta_General_Command.svg','et:II TERCIO':'Coat_of_Arms_of_the_2nd_Spanish_Legion_Tercio_Duke_of_Alba.svg','et:RC 3':'Coat_of_Arms_of_the_3rd_Cavalry_Regiment_Montesa.svg','et:GR 54':'Coat_of_Arms_of_the_of_the_54th_Regulares_Light_Infantry_Group.svg','et:RAMIX 30':'Coat_of_Arms_of_the_30th_Mixed_Artillery_Regiment.svg','et:RING 7':'Coat_of_Arms_of_the_7th_Engineer_Regiment.svg','et:ULOG 23':'Coat_of_Arms_of_the_23rd_Logistics_Unit.svg',
+'et:COMGEMEL':'Coat_of_Arms_of_Melilla_General_Command.svg','et:I TERCIO':'Coat_of_Arms_of_the_1st_Spanish_Legion_Tercio_Great_Captain.svg','et:RC 10':'Coat_of_Arms_of_the_10th_Armored_Cavalry_Regiment_Alcántara.svg','et:GR 52':'Coat_of_Arms_of_the_of_the_52nd_Regulares_Light_Infantry_Group.svg','et:RAMIX 32':'Coat_of_Arms_of_the_32nd_Mixed_Artillery_Regiment.svg','et:RING 8':'Coat_of_Arms_of_the_8th_Engineer_Regiment.svg','et:ULOG 24':'Coat_of_Arms_of_the_24th_Logistics_Unit.svg',
+'et:COMGEBAL':'Coat_of_Arms_of_Balearics_General_Command.svg','et:RI 47':'Coat_of_Arms_of_the_47th_Infantry_Regiment_Palma.svg',
+'et:BRI XVI':'Coat_of_Arms_of_the_16th_Brigade_Canarias_(Polyvalent_Brigade).svg','et:GCLAC XVI':'Coat_of_Arms_of_the_16th_Light_Armored_Cavalry_Group_Milán.svg','et:RI 9':'Coat_of_Arms_of_the_9th_Infantry_Regiment_Soria.svg','et:RI 49':'Coat_of_Arms_of_the_49th_Infantry_Regiment_Tenerife.svg','et:RI 50':'Coat_of_Arms_of_the_50th_Infantry_Regiment_Canarias.svg','et:RACA 93':'Coat_of_Arms_of_the_93rd_Field_Artillery_Regiment.svg','et:BZAP XVI':'Coat_of_Arms_of_the_16th_Military_Engineering_Battalion.svg','et:GL XVI':'Coat_of_Arms_of_the_16th_Logistics_Group.svg',
+'et:MAPER':'Coat_of_Arms_of_the_Spanish_Army_Personnel_Command.svg','et:MADOC':'Coat_of_Arms_of_the_Spanish_Army_Training_and_Doctrine_Command.svg','et:MALE':'Coat_of_Arms_of_the_Spanish_Army_Logistic_Support_Command.svg','et:IGE':"Coat_of_Arms_of_the_Spanish_Army_Inspector_General's_Office.svg",'et:DIAE':'Coat_of_Arms_of_the_Spanish_Army_Economic_Affairs_Directorate.svg',
+'arm:AJEMA':'Emblem_of_the_Spanish_Navy_2.svg','arm:ALFLOT':'Emblem_of_the_Fleet_of_the_Spanish_Navy.svg','arm:31 ESC':'Emblem_of_the_Spanish_Navy_31st_Escort_Squadron.svg','arm:41 ESC':'Emblem_of_the_Spanish_Navy_41st_Escort_Squadron.svg','arm:FMCM':'Emblem_of_the_Spanish_Navy_Mine_Countermeasures_Force.svg',
+'arm:FLOSUB':'Emblem_of_the_Spanish_Navy_Submarine_Units.svg','arm:FLOAN':'Emblema_Arma_Aérea_de_la_Armada.png',
+'arm:FIM':'Coat_of_Arms_of_the_Spanish_Marine_Corps_General_Command.svg','arm:BRIMAR':'Coat_of_Arms_of_the_Spanish_Marine_Infantry_Brigade.svg','arm:FUPRO':'Emblem_of_the_Spanish_Naval_Protection_Forces.svg','arm:TERNOR':'Coat_of_Arms_of_the_Spanish_Marine_Corps_Northern_Regiment.svg','arm:TERSUR':'Coat_of_Arms_of_the_Spanish_Marine_Corps_Southern_Regiment.svg','arm:TERLEV':'Coat_of_Arms_of_the_Spanish_Marine_Corps_Eastern_Regiment.svg','arm:AGRUMAD':'Coat_of_Arms_of_the_Spanish_Marine_Corps_Madrid_Security_Group.svg','arm:FGNE':'Emblem_of_the_Spanish_Naval_Special_Warfare_Force.svg',
+'arm:FAM':'Emblem_of_the_Spanish_Navy_Maritime_Action_Force.svg','arm:MNCAN':'Emblem_of_the_Spanish_Navy_Canary_Islands_Naval_Command.svg','arm:MAMCAD':'Emblem_of_the_Spanish_Navy_Cadiz_Maritime_Action_Force_Units.svg','arm:MAMCART':'Emblem_of_the_Spanish_Navy_Cartagena_Maritime_Action_Force_Units.svg','arm:MAMFER':'Emblem_of_the_Spanish_Navy_Ferrol_Maritime_Action_Force_Units.svg','arm:SECNABAL':'Emblem_of_the_Spanish_Navy_Balearic_Islands_Naval_Sector.svg',
+'arm:ELCANO':'Coat_of_Arms_of_Juan_Sebastián_Elcano_A-71.svg','arm:CBA':'Emblem_of_the_Spanish_Navy_Divers_Centre.svg','arm:IHM':'Emblem_of_the_Spanish_Hidrographic_Institute_of_the_Navy.svg','arm:CEVACO':'Emblem_of_the_Spanish_Navy_Combat_Operational_Qualification_and_Assessment_Centre.svg','arm:CEFLOT':'Emblem_of_the_Spanish_Navy_Fleet_Doctrine_Centre.svg',
+'ea:JEMA':'Emblem_of_the_Spanish_Air_Force.svg','ea:MACOM':'Emblem_of_the_Spanish_Air_Force_Air_Combat_Command.svg','ea:MAGEN':'Emblem_of_the_Spanish_Air_Force_General_Air_Warfare_Command.svg','ea:MACAN':'Emblem_of_the_Canary_Islands_Air_Command.svg','ea:MAPER':'Emblem_of_the_MAPER.svg','ea:MALOG':'Emblem_of_the_Spanish_Air_Force_Logistic_Support_Command.svg',
+'ea:ALA 12':'Ala_número_12.svg','ea:ALA 48':'Emblema_del_Ala_48_del_Ejército_del_Aire_español.svg','ea:EZAPAC':'EZAPAC.svg','ea:AGA':'Emblem_of_the_General_Spanish_Air_Force_Academy.svg','ea:ABA':'Coat_of_Arms_of_the_Spanish_Air_Force_NCO_Academy.svg','ea:CEGA':'Emblem_of_the_Spanish_Air_Force_Air_Warfare_Centre.svg','ea:CLOIN':'Emblem_of_the_Spanish_Air_Force_Quartermaster_Logistics_Center.svg','ea:CLOTRA':'Emblem_of_the_Spanish_Air_Force_Signal_Logistics_Centre.svg',
+};
+const escFile=u=>ESC[u.b+':'+u.s];
+const escURL=(f,w)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+function emb(u,w,cls){const f=!window.NOESC&&escFile(u);return f?`<img class="${cls||'esc'}" src="${escURL(f,w*2)}" alt="" width="${w}" height="${w}" loading="lazy" decoding="async" onerror="this.remove()">`:''}
 {
 // ---------- lectura del ORBAT ----------
 const U=[], stack=[]; let rama='conj';
@@ -573,9 +621,9 @@ function drawDots(){
   clusters.clearLayers();
   const add=[];
   U.forEach(u=>{if(!pos[u.id]||S.off.has(u.b))return;
-    const on=u.id===S.sel,s=sym(u,on?26:20);
-    const w=+(s.match(/width="([\d.]+)"/)||[0,30])[1],h=+(s.match(/height="([\d.]+)"/)||[0,24])[1];
-    const m=L.marker(pos[u.id],{b:u.b,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(on?' on':''),iconSize:[w,h],html:s})});
+    const on=u.id===S.sel,e=escFile(u);let html,w,h;
+    if(e){w=h=on?44:32;html=emb(u,w,'mesc')}else{html=sym(u,on?26:20);w=+(html.match(/width="([\d.]+)"/)||[0,30])[1];h=+(html.match(/height="([\d.]+)"/)||[0,24])[1]}
+    const m=L.marker(pos[u.id],{b:u.b,title:`${u.s} · ${u.n}`,zIndexOffset:on?1000:0,icon:L.divIcon({className:'umk'+(e?' e':'')+(on?' on':''),iconSize:[w,h],html})});
     m.on('click',()=>select(u.id,false));mk[u.id]=m;add.push(m)});
   clusters.addLayers(add);
 }
@@ -598,7 +646,8 @@ function drawCard(){
   const u=byId[S.sel];if(!u)return;
   const path=[];let p=u.p&&byId[u.p];while(p){path.unshift(p);p=p.p&&byId[p.p]}
   const [et,ec]=estado(u);
-  card.innerHTML=`<span class="big">${sym(u,34)}</span><div><h2>${esc(u.n)}</h2><p class="path">${path.length?path.map(a=>`<button class="crumb" data-go="${a.id}">${esc(a.s)}</button>`).join(' › '):'Nivel superior'}</p>
+  const ef=!window.NOESC&&escFile(u);
+  card.innerHTML=`<div class="chead">${ef?`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(ef)}" title="Escudo en Wikimedia Commons">${emb(u,72,'cesc-big')}</a>`:''}<span class="big">${sym(u,34)}</span></div><div><h2>${esc(u.n)}</h2><p class="path">${path.length?path.map(a=>`<button class="crumb" data-go="${a.id}">${esc(a.s)}</button>`).join(' › '):'Nivel superior'}</p>
   <p><b>Ubicación:</b> ${esc(u.c||'Por confirmar')}</p>
   <p><b>Fuente:</b> ${esc(u.src||'pendiente')} <span class="est ${ec}">${et}</span></p>
   ${u.note?`<p class="note">${esc(u.note)}</p>`:''}
@@ -627,7 +676,7 @@ function cbox(u){
   const kv=u.kids.filter(visible),open=S.copen.has(u.id),[,ec]=estado(u);
   return `<div class="cbox ${u.b}${S.sel===u.id?' sel':''}${match(u)&&S.q?' hit':''}" data-id="${u.id}" tabindex="0">
     <span class="csym">${sym(u,24)}</span><span class="ctx"><b>${esc(u.s)}</b><span>${esc(u.n)}</span><small>${esc(u.c||'Sede por confirmar')}</small></span>
-    <i class="dot ${ec}"></i>${kv.length?`<button class="tg" data-tg="${u.id}" aria-label="${open?'Plegar':'Desplegar'}">${open?'−':'+'+kv.length}</button>`:''}</div>`;
+    ${emb(u,30,'cesc')}<i class="dot ${ec}"></i>${kv.length?`<button class="tg" data-tg="${u.id}" aria-label="${open?'Plegar':'Desplegar'}">${open?'−':'+'+kv.length}</button>`:''}</div>`;
 }
 // los dos primeros niveles se abren en horizontal; por debajo, en columna como en los ORBAT clásicos
 function cnode(u,d){
@@ -693,7 +742,7 @@ function drawResults(){
   if(q.length<2){resEl.hidden=true;resEl.innerHTML='';S.q='';drawChart();return}
   S.q=qEl.value.trim().toLowerCase();
   const hits=U.filter(u=>!S.off.has(u.b)&&norm(u.n+' '+u.s+' '+u.c+' '+u.items.join(' ')).includes(q)).slice(0,15);
-  resEl.innerHTML=hits.length?hits.map(u=>`<li><button data-pick="${u.id}"><span class="sym">${sym(u,16)}</span><span>${esc(u.n)}<small>${esc(u.s)} · ${esc(u.c||'sede por confirmar')}${u.p?' · '+esc(byId[u.p].s):''}</small></span></button></li>`).join(''):'<li style="padding:8px;color:var(--mute)">Sin resultados</li>';
+  resEl.innerHTML=hits.length?hits.map(u=>`<li><button data-pick="${u.id}"><span class="sym">${sym(u,16)}</span>${emb(u,24,'resc')}<span>${esc(u.n)}<small>${esc(u.s)} · ${esc(u.c||'sede por confirmar')}${u.p?' · '+esc(byId[u.p].s):''}</small></span></button></li>`).join(''):'<li style="padding:8px;color:var(--mute)">Sin resultados</li>';
   resEl.hidden=false;drawChart();
 }
 function pick(id){qEl.value='';S.q='';resEl.hidden=true;select(id,false)}
