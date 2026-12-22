@@ -38,7 +38,7 @@ function sym(u,size){
 
 // ---------- estado ----------
 const S={open:new Set([roots[0].id,U[1].id]),sel:null,city:null,q:'',off:new Set()};
-roots.forEach(r=>S.open.add(r.id)); U.filter(u=>['EME','AJEMA','CGEA','ALFLOT','FUTER'].includes(u.s)).forEach(u=>S.open.add(u.id));
+roots.forEach(r=>S.open.add(r.id)); U.filter(u=>['ET','ARMADA','EA','FLOTA','FUTER'].includes(u.s)).forEach(u=>S.open.add(u.id));
 
 // ---------- filtros ----------
 const match=u=>!S.q||(u.n+' '+u.s+' '+u.c+' '+u.items.join(' ')).toLowerCase().includes(S.q);

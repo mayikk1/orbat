@@ -34,7 +34,7 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
 #ume
   Unidad Militar de Emergencias;UME;hq;-;Torrejón de Ardoz;;Dependencia orgánica y operativa por confirmar;
 #et
-  Ejército de Tierra;EME;hq;-;Madrid;F4, F2;;
+  Ejército de Tierra;ET;hq;-;Madrid;F4, F2;;
     Regimiento de Infantería «Inmemorial del Rey» n.º 1;RI 1;inf;G;Madrid;F4, F2;;
     Cuartel General Terrestre de Alta Disponibilidad;CGTAD;hq;-;Valencia;F4, F2;;
       Batallón del Cuartel General del CGTAD;BCG;hq;F;Bétera;F4;;
@@ -169,8 +169,8 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
       Inspección General del Ejército;IGE;hq;-;Barcelona;F2;;
       Dirección de Asuntos Económicos;DIAE;hq;-;Madrid;F2;;
 #arm
-  Armada;AJEMA;hq;-;Madrid;F5;;
-    Flota;ALFLOT;hq;-;Rota;F5 ✓;;
+  Armada;ARMADA;hq;-;Madrid;F5;;
+    Flota;FLOTA;hq;-;Rota;F5 ✓;;
       Cuartel General Marítimo de Alta Disponibilidad;CGMAD;hq;-;Rota;F5;Ubicación por confirmar;
       Fuerza de Combate de Superficie;FUCOM;naval;-;;F5;Sede por confirmar;
         Grupo Anfibio y de Proyección de la Flota;GRUPFLOT;anf;-;Rota;F7 ✓;;LHD «Juan Carlos I» (L-61)|LPD «Galicia» (L-51)|LPD «Castilla» (L-52)|Grupo Naval de Playa
@@ -206,7 +206,7 @@ Fuerzas Armadas;FAS;hq;-;Madrid;F1;;
       Centro de Evaluación y Certificación para el Combate;CEVACO;naval;-;Rota;F5;;
       Centro de Doctrina de la Flota;CEFLOT;naval;-;Rota;F5;;
 #ea
-  Ejército del Aire y del Espacio;JEMA;hq;-;Madrid;F11 ✓;;
+  Ejército del Aire y del Espacio;EA;hq;-;Madrid;F11 ✓;;
     Mando Aéreo de Combate;MACOM;hq;-;Torrejón de Ardoz;F11 ✓;Mando y control de la defensa aérea. Desde la reorganización, las alas dependen orgánicamente del MAGEN (F14);
       Jefatura del Sistema de Vigilancia y Control Aeroespacial;JSVICA;radar;-;Torrejón de Ardoz;F11;;
         Grupo Central de Mando y Control;GRUCEMAC;radar;-;Torrejón de Ardoz;F11, F12;;
