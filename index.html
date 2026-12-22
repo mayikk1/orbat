@@ -166,8 +166,7 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 <p class="foot">Estructura orgánica según fuentes públicas (F1–F10 del documento de trabajo). Ubicaciones a nivel de ciudad. Punto verde: verificado; gris: a verificar; ámbar: dudoso. Proyecto personal sin relación oficial con el Ministerio de Defensa. Símbolos generados con milsymbol (APP-6/MIL-STD-2525).</p>
 </main>
 <style>
-:root{--bg:light-dark(#e4e9d6,#1b1e16);--ink:light-dark(#1f2226,#e4e6e8);--mute:light-dark(#5f646b,#9ea3a9);--line:light-dark(#d9dbdd,#34383d);--panel:light-dark(#ffffff,#1f2226);--ui:light-dark(#eef2e3,#262b1d);--uiline:light-dark(#b3bd91,#4a5434);--uiink:light-dark(#36421c,#d6dcc0);--acc:light-dark(#8b2e16,#d9774f);--olive:light-dark(#8f9b68,#5d6838);--hd:light-dark(#c9d1ac,#2e3420);--hdink:light-dark(#2a2e1c,#e6e3d2);
---conj:#8a7c62;--et:#6f8c3d;--arm:#3a5682;--ea:#5a90ba;--ume:#c49a26;--cl:light-dark(#8a8f96,#5f656c);--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root{--mono:"IBM Plex Mono",ui-monospace,monospace}
 body{font:15px/1.45 "IBM Plex Sans Condensed","Arial Narrow",sans-serif;background:var(--bg)}
 h1,h2,.ctx b,.tabs button{font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:500}
 *{border-radius:0!important;box-shadow:none!important}
@@ -194,7 +193,7 @@ header p{font:400 12px var(--mono);letter-spacing:.04em;color:light-dark(#4d533a
 #card{border-left:4px solid var(--olive)}
 #card h2{font-size:22px}
 .est{background:none!important;border:1px solid currentColor;padding:0 5px}
-#chartwrap{background-color:var(--panel);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;--grid:light-dark(#eef0f2,#272a2e)}
+#chartwrap{background-color:var(--panel);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
 .cbox{background:var(--panel);border:1px solid var(--cl);border-top:3px solid var(--bc)}
 .tg{border:1px solid var(--cl);background:var(--panel);font-family:var(--mono)}
 .jump button{border:1px solid #8f9b68;background:#fcfbf7;color:#26281c;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.05em}
@@ -204,6 +203,7 @@ header p{font:400 12px var(--mono);letter-spacing:.04em;color:light-dark(#4d533a
 .leaflet-bar a,.leaflet-control-layers{border-radius:0!important}
 .foot{border-top:1px solid var(--uiline);color:var(--uiink)}
 </style>
+<link rel="stylesheet" href="tema.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.2.0/dist/milsymbol.js"></script>
 <script>
@@ -678,7 +678,40 @@ addEventListener('hashchange',()=>setView(location.hash==='#grafico'?'chart':'ma
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 const redraw=()=>{for(const k in symCache)delete symCache[k];drawTree();drawCard();drawChart()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+addEventListener('tema',()=>{redraw();drawDots()});
 new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }
+</script>
+<script>
+// Panel de colores: se abre añadiendo ?editar a la dirección
+(()=>{
+if(!/[?&]editar\b/.test(location.search)) return;
+const VARS=[['Interfaz',[['--hd','Fondo del encabezado'],['--hdink','Texto del encabezado'],['--olive','Línea y pestaña activa'],['--bg','Fondo de la página'],['--ui','Fondo de botones'],['--uiline','Borde de botones'],['--uiink','Texto de botones']]],
+ ['Contenido',[['--panel','Fondo de paneles'],['--ink','Texto principal'],['--mute','Texto secundario'],['--line','Bordes'],['--cl','Líneas del gráfico'],['--grid','Cuadrícula'],['--acc','Selección']]],
+ ['Ejércitos',[['--conj','Conjunto'],['--et','Tierra'],['--arm','Armada'],['--ea','Aire y Espacio'],['--ume','UME']]]];
+const root=document.documentElement,KEY='orbat-tema';
+const get=v=>getComputedStyle(root).getPropertyValue(v).trim();
+const toHex=c=>{if(/^#[0-9a-f]{6}$/i.test(c))return c;const x=document.createElement('canvas').getContext('2d');x.fillStyle=c;return x.fillStyle};
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(_){}
+Object.entries(saved).forEach(([k,v])=>root.style.setProperty(k,v));
+const st=document.createElement('style');st.textContent=`#tema{position:fixed;right:12px;bottom:12px;z-index:2000;width:300px;max-height:80vh;overflow:auto;background:#fff;color:#1f2226;border:2px solid #1f2226;font:13px "IBM Plex Mono",monospace;padding:10px}
+#tema h3{margin:10px 0 4px;font:500 13px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
+#tema label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0}
+#tema input[type=color]{width:44px;height:28px;border:1px solid #999;padding:0;background:none;cursor:pointer}
+#tema .b{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}#tema button{min-height:34px;padding:0 10px;border:1px solid #1f2226;background:#f2f2f2;cursor:pointer;font:inherit}
+#tema textarea{width:100%;height:120px;margin-top:8px;font:11px monospace}#tema .x{float:right}`;
+document.head.appendChild(st);
+const p=document.createElement('div');p.id='tema';
+p.innerHTML=`<button class="x" id="tx" aria-label="Cerrar panel">×</button><b>Colores</b>`+VARS.map(([g,l])=>`<h3>${g}</h3>`+l.map(([v,n])=>`<label>${n}<input type="color" data-v="${v}" value="${toHex(get(v))}"></label>`).join('')).join('')+
+`<div class="b"><button id="tc">Copiar tema.css</button><button id="tr">Restablecer</button></div><p id="tm" aria-live="polite" style="margin:6px 0 0"></p><textarea id="tt" readonly hidden></textarea>`;
+document.body.appendChild(p);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(_){}};
+p.addEventListener('input',e=>{const v=e.target.dataset.v;if(!v)return;root.style.setProperty(v,e.target.value);saved[v]=e.target.value;save();dispatchEvent(new Event('tema'))});
+const css=()=>':root{\n'+VARS.flatMap(([,l])=>l).map(([v,n])=>`  ${v.padEnd(9)} ${toHex(get(v))};  /* ${n} */`).join('\n')+'\n}\n';
+p.querySelector('#tc').onclick=async()=>{const t=css(),ta=p.querySelector('#tt');ta.value=t;ta.hidden=false;ta.select();
+  try{await navigator.clipboard.writeText(t);p.querySelector('#tm').textContent='Copiado. Pégalo en el bloque :root de tema.css (o mándamelo).'}catch(_){p.querySelector('#tm').textContent='Selecciona el texto de abajo y cópialo.'}};
+p.querySelector('#tr').onclick=()=>{saved={};save();VARS.flatMap(([,l])=>l).forEach(([v])=>root.style.removeProperty(v));p.querySelectorAll('input[type=color]').forEach(i=>i.value=toHex(get(i.dataset.v)));dispatchEvent(new Event('tema'))};
+p.querySelector('#tx').onclick=()=>p.remove();
+})();
 </script>
 </body></html>

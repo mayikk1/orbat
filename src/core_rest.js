@@ -106,5 +106,6 @@ addEventListener('hashchange',()=>setView(location.hash==='#grafico'?'chart':'ma
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 const redraw=()=>{for(const k in symCache)delete symCache[k];drawTree();drawCard();drawChart()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+addEventListener('tema',()=>{redraw();drawDots()});
 new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }

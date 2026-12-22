@@ -1,0 +1,46 @@
+/* ===========================================================
+   TEMA DE COLORES DE ORBAT·FAS
+   Cambia los valores (#rrggbb) y guarda. No toques los nombres.
+   Truco: abre la web con ?editar al final de la dirección
+   para elegir los colores con selectores y copiar este archivo.
+   =========================================================== */
+:root{
+  /* ---- Interfaz ---- */
+  --hd:      #c9d1ac;  /* fondo del encabezado */
+  --hdink:   #2a2e1c;  /* texto del encabezado */
+  --olive:   #8f9b68;  /* línea bajo el encabezado y pestaña activa */
+  --bg:      #e4e9d6;  /* fondo general de la página */
+  --ui:      #eef2e3;  /* fondo de botones, filtros y pestañas */
+  --uiline:  #b3bd91;  /* borde de botones, filtros y buscador */
+  --uiink:   #36421c;  /* texto de botones, contador y pie */
+
+  /* ---- Contenido (árbol, gráfico, fichas) ---- */
+  --panel:   #ffffff;  /* fondo de paneles y casillas */
+  --ink:     #1f2226;  /* texto principal */
+  --mute:    #5f646b;  /* texto secundario (ciudades, fuentes) */
+  --line:    #d9dbdd;  /* bordes de paneles y separadores */
+  --cl:      #8a8f96;  /* líneas que unen las unidades en el gráfico */
+  --grid:    #eef0f2;  /* cuadrícula de fondo del gráfico */
+  --acc:     #8b2e16;  /* unidad seleccionada */
+
+  /* ---- Ejércitos (símbolos, puntos del mapa, casillas) ---- */
+  --conj:    #8a7c62;  /* estructura conjunta */
+  --et:      #6f8c3d;  /* Ejército de Tierra */
+  --arm:     #3a5682;  /* Armada */
+  --ea:      #5a90ba;  /* Ejército del Aire y del Espacio */
+  --ume:     #c49a26;  /* UME */
+
+  /* ---- Mapa dibujado (solo versión sin conexión) ---- */
+  --sea:     #dfe6ea;
+  --land:    #faf8f1;
+  --nb:      #ecebe4;
+}
+
+/* ---- Modo oscuro (se usa si el sistema está en oscuro) ---- */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){
+    --hd:#2e3420; --hdink:#e6e3d2; --olive:#5d6838; --bg:#1b1e16; --ui:#262b1d; --uiline:#4a5434; --uiink:#d6dcc0;
+    --panel:#1f2226; --ink:#e4e6e8; --mute:#9ea3a9; --line:#34383d; --cl:#5f656c; --grid:#272a2e; --acc:#d9774f;
+    --sea:#141a17; --land:#2a2f22; --nb:#20251a;
+  }
+}
