@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORBAT de las Fuerzas Armadas</title>
+<meta name="claude:search" content="Prototipo de orden de batalla (ORBAT) interactivo de las Fuerzas Armadas españolas. Un árbol plegable de mandos y unidades con símbolos militares OTAN, enlazado a un mapa de España con Canarias, Ceuta y Melilla. Se puede buscar, filtrar por ejército y pulsar una unidad para ver su encuadramiento, ubicación y fuente.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#11161c);--ink:light-dark(#18202a,#e6e9ec);--mute:light-dark(#5d6670,#9aa3ad);--line:light-dark(#d9d5c9,#2a333d);--panel:light-dark(#fff,#18202a);--sea:light-dark(#dce7ee,#0f1d29);--land:light-dark(#f3efe2,#26303a);--nb:light-dark(#e6e2d6,#1c252e);--acc:#c8102e;
+--conj:#7a6a4f;--et:#4c6b33;--arm:#1e3a66;--ea:#2f7fbf;--ume:#d39a12}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#18202a;color:#f3efe2;padding:18px clamp(16px,3vw,32px) 16px;border-bottom:4px solid var(--acc)}
+header .in{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,4vw,46px)}
+header p{margin:4px 0 0;color:#b9c0c7;font-size:15px}
+.tag{font-size:13px;background:#2b3542;border-radius:4px;padding:4px 10px;color:#e7c66a}
+</style>
+<header><div class="in"><div><h1>ORBAT de las Fuerzas Armadas</h1><p>Estructura de mandos y unidades, enlazada al mapa de despliegue</p></div><span class="tag">Borrador · los tres ejércitos, en verificación</span></div></header>
+<style>
+main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display:grid;grid-template-columns:minmax(320px,4fr) minmax(0,7fr);gap:20px}
+#map{height:min(78vh,820px);border-radius:8px;border:1px solid var(--line)}
+@media(max-width:860px){#map{height:60vh}}
+.jump{position:absolute;top:10px;left:56px;z-index:500;display:flex;gap:6px}
+.jump button{min-height:40px;padding:0 12px;border:1px solid #0003;border-radius:6px;background:#fff;color:#18202a;font:600 14px Barlow,sans-serif;cursor:pointer;box-shadow:0 1px 4px #0003}
+.pin span{display:grid;place-items:center;border-radius:50%;color:#fff;font:600 12px Barlow,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006;transform:translate(0,0)}
+.pin.on span{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
+.leaflet-container{font-family:Barlow,sans-serif}
+#tree{max-height:min(70vh,760px)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#mapbox{order:-1}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#q{flex:1 1 200px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);min-height:44px}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+#tree{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px;max-height:min(72vh,760px);overflow:auto}
+#tree ul{list-style:none;margin:0;padding-left:18px;border-left:1px dashed var(--line);margin-left:14px}
+#tree>ul{padding-left:0;border:0;margin:0}
+.row{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 6px;border-radius:6px;cursor:pointer}
+.row:hover{background:light-dark(#f1ede2,#222c37)}
+.row.sel{background:light-dark(#fbe6e9,#3a1f25);box-shadow:inset 3px 0 0 var(--acc)}
+.tw{width:28px;height:28px;border:0;background:none;cursor:pointer;flex:none;font-size:13px;color:var(--mute);border-radius:4px}
+.tw:empty{visibility:hidden}
+.sym{width:44px;height:30px;flex:none;display:grid;place-items:center}
+.sym svg{max-width:44px;max-height:30px}
+.nm{flex:1;line-height:1.2}
+.nm small{display:block;color:var(--mute);font-size:13px}
+.hide{display:none}
+</style>
+<main>
+<section aria-label="Árbol de unidades">
+<div class="bar"><input id="q" type="search" placeholder="Buscar unidad o ciudad…" aria-label="Buscar unidad o ciudad"></div>
+<div class="bar" id="chips"></div>
+<p id="count"></p>
+<div id="tree"></div>
+</section>
+<style>
+#mapbox{position:relative}
+.tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:2px solid var(--line)}
+.tabs button{min-height:44px;padding:0 18px;border:0;background:none;font:600 17px "Barlow Condensed",Barlow,sans-serif;letter-spacing:.02em;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.mv{position:relative}
+.ctool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.btn{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font:500 14px Barlow,sans-serif;color:var(--ink)}
+#crumbs{flex:1 1 100%;font-size:14px;color:var(--mute);min-height:24px}
+.crumb{background:none;border:0;padding:2px 0;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit}
+#chartwrap{overflow:auto;height:min(74vh,800px);background:light-dark(#fbfaf6,#141a20);border:1px solid var(--line);border-radius:8px;padding:18px;cursor:grab}
+#chartwrap.grab{cursor:grabbing;user-select:none}
+#chart{width:max-content;min-width:100%}
+#chart ul{list-style:none;margin:0;padding:0}
+#chart ul.h{display:flex;justify-content:center;padding-top:22px;position:relative}
+#chart ul.root{padding-top:0}
+#chart ul.root>li::before,#chart ul.root>li::after{display:none}
+#chart ul.h>li{position:relative;padding:22px 8px 0;display:flex;flex-direction:column;align-items:center}
+#chart ul.root>li{padding-top:0}
+#chart ul.h>li::before,#chart ul.h>li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid var(--cl)}
+#chart ul.h>li::after{right:auto;left:50%;border-left:2px solid var(--cl)}
+#chart ul.h>li:only-child::before,#chart ul.h>li:only-child::after,#chart ul.root>li::before,#chart ul.root>li::after{border-top:0}
+#chart ul.h>li:first-child::before,#chart ul.h>li:last-child::after{border-top:0}
+#chart ul.h>li:last-child::before{border-right:2px solid var(--cl)}
+#chart ul.h>li:first-child::after{border-top:2px solid var(--cl)}
+#chart ul.h>li:only-child::after{border-top:0}
+#chart li>ul.h::before{content:'';position:absolute;top:0;left:50%;height:22px;border-left:2px solid var(--cl)}
+#chart ul.v{align-self:flex-start;padding:4px 0 0 22px;margin-left:12px}
+#chart ul.v>li{position:relative;padding-top:8px}
+#chart ul.v>li::before{content:'';position:absolute;left:-22px;top:0;width:20px;height:calc(8px + 24px);border-left:2px solid var(--cl);border-bottom:2px solid var(--cl)}
+#chart ul.v>li:not(:last-child)::after{content:'';position:absolute;left:-22px;top:0;bottom:0;border-left:2px solid var(--cl)}
+.cbox{position:relative;display:flex;align-items:center;gap:8px;width:200px;min-height:48px;padding:6px 8px 12px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--bc);border-radius:6px;cursor:pointer;text-align:left;box-shadow:0 1px 2px #0001}
+.cbox.conj{--bc:var(--conj)}.cbox.et{--bc:var(--et)}.cbox.arm{--bc:var(--arm)}.cbox.ea{--bc:var(--ea)}.cbox.ume{--bc:var(--ume)}
+.cbox.sel{outline:3px solid var(--acc);outline-offset:1px}
+.cbox.hit{background:light-dark(#fff6d6,#3a3020)}
+.csym{flex:none;width:44px;display:grid;place-items:center}
+.csym svg{max-width:44px;max-height:36px}
+.ctx{display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1}
+.ctx b{font:600 15px "Barlow Condensed",Barlow,sans-serif}
+.ctx span{font-size:12px}
+.ctx small{font-size:11px;color:var(--mute)}
+.cbox .dot{position:absolute;top:5px;right:5px;width:7px;height:7px}
+.tg{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);min-width:28px;height:22px;padding:0 6px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font:600 12px Barlow,sans-serif;color:var(--ink);cursor:pointer;z-index:1}
+#chart ul.v .tg{left:auto;right:8px;transform:none}
+:root{--cl:light-dark(#8f8a7a,#5b6773)}
+.clist{list-style:none;margin:4px 0 0;padding-left:0}
+.clist .clist{padding-left:22px;border-left:2px solid var(--line);margin-left:10px}
+.clist details>summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer}
+.clist details>summary::-webkit-details-marker{display:none}
+.clist details>summary::before{content:'▸';color:var(--mute);width:14px}
+.clist details[open]>summary::before{content:'▾'}
+.clist>li>.go{margin-left:20px}
+.go{display:inline-flex;align-items:center;gap:6px}
+.go .sym{width:30px;height:20px}
+.nk{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:0 7px}
+
+#map{width:100%;display:block;background:#dce7ee}
+#map .esp{fill:var(--land);stroke:light-dark(#9c9480,#5b6773);stroke-width:.8}
+#map .nb{fill:var(--nb);stroke:light-dark(#c9c3b2,#2f3a45);stroke-width:.6}
+#map .inset{fill:none;stroke:light-dark(#9c9480,#5b6773);stroke-dasharray:4 3}
+#map text{font-family:Barlow,sans-serif}
+#map .lab{font-size:13px;font-weight:600;fill:var(--mute)}
+#map .ct{cursor:pointer}
+#map .ct circle{stroke:light-dark(#fff,#11161c);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#map .ct.on circle{stroke:var(--acc);stroke-width:3.5}
+#map .ct text{fill:#fff;font-weight:600;text-anchor:middle;pointer-events:none}
+#map .ct text.lb{fill:var(--ink);text-anchor:start;paint-order:stroke;stroke:var(--land);stroke-width:3px;vector-effect:non-scaling-stroke}
+#map .esp,#map .nb,#map .inset{vector-effect:non-scaling-stroke}
+.zoom{position:absolute;top:10px;z-index:2;right:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:20px;cursor:pointer;line-height:1}
+.items{margin:4px 0 0;padding-left:18px;font-size:15px}
+.go{background:none;border:0;padding:6px 0;min-height:36px;text-align:left;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:15px}
+.note{color:var(--mute);font-style:italic}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.v{background:#3a8f3a}.dot.a{background:light-dark(#d0c9b4,#4a5560)}.dot.d{background:#d39a12}
+.est.v{background:light-dark(#e1f2df,#1e3320);color:light-dark(#2d6b2a,#9fd69a)}
+.est.d{background:light-dark(#fff3d6,#3a3020)}
+#count{color:var(--mute);font-size:14px;margin:0 0 8px}
+#card{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
+#card h2{font-size:26px}
+#card p{margin:4px 0;font-size:15px}
+#card .path{color:var(--mute);font-size:14px}
+.est{font-size:13px;padding:2px 8px;border-radius:4px;background:light-dark(#fff3d6,#3a3020);color:light-dark(#7a5a00,#e7c66a)}
+.foot{grid-column:1/-1;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+<section id="mapbox" aria-label="Mapa de despliegue">
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="map" aria-selected="true">Mapa</button><button role="tab" data-v="chart" aria-selected="false">Gráfico ORBAT</button></div>
+<div id="mapview" class="mv">
+<div id="map" role="region" aria-label="Mapa de despliegue"></div>
+<div class="jump"><button id="zesp">Península</button><button id="zcan">Canarias</button></div>
+</div>
+<div id="chartview" hidden>
+<div class="ctool"><button class="btn" id="cexp">Desplegar todo</button><button class="btn" id="ccol">Plegar</button><button class="btn" id="czout" aria-label="Reducir">−</button><button class="btn" id="czin" aria-label="Ampliar">+</button><span id="crumbs"></span></div>
+<div id="chartwrap"><div id="chart"></div></div>
+</div>
+<div id="card"><div><h2>Selecciona una unidad</h2><p class="path">Pulsa en el árbol, en una ciudad del mapa o en el gráfico ORBAT. En el gráfico, el botón de cada casilla despliega sus unidades y el doble clic la pone arriba. Cambia el fondo (satélite, mapa del IGN o callejero) con el botón de capas, arriba a la derecha del mapa.</p></div></div>
+</section>
+<p class="foot">Estructura orgánica según fuentes públicas (F1–F10 del documento de trabajo). Ubicaciones a nivel de ciudad. Punto verde: verificado; gris: a verificar; ámbar: dudoso. Símbolos generados con milsymbol (APP-6/MIL-STD-2525).</p>
+</main>

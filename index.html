@@ -68,6 +68,60 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 </section>
 <style>
 #mapbox{position:relative}
+.tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:2px solid var(--line)}
+.tabs button{min-height:44px;padding:0 18px;border:0;background:none;font:600 17px "Barlow Condensed",Barlow,sans-serif;letter-spacing:.02em;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.mv{position:relative}
+.ctool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.btn{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font:500 14px Barlow,sans-serif;color:var(--ink)}
+#crumbs{flex:1 1 100%;font-size:14px;color:var(--mute);min-height:24px}
+.crumb{background:none;border:0;padding:2px 0;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit}
+#chartwrap{overflow:auto;height:min(74vh,800px);background:light-dark(#fbfaf6,#141a20);border:1px solid var(--line);border-radius:8px;padding:18px;cursor:grab}
+#chartwrap.grab{cursor:grabbing;user-select:none}
+#chart{width:max-content;min-width:100%}
+#chart ul{list-style:none;margin:0;padding:0}
+#chart ul.h{display:flex;justify-content:center;padding-top:22px;position:relative}
+#chart ul.root{padding-top:0}
+#chart ul.root>li::before,#chart ul.root>li::after{display:none}
+#chart ul.h>li{position:relative;padding:22px 8px 0;display:flex;flex-direction:column;align-items:center}
+#chart ul.root>li{padding-top:0}
+#chart ul.h>li::before,#chart ul.h>li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid var(--cl)}
+#chart ul.h>li::after{right:auto;left:50%;border-left:2px solid var(--cl)}
+#chart ul.h>li:only-child::before,#chart ul.h>li:only-child::after,#chart ul.root>li::before,#chart ul.root>li::after{border-top:0}
+#chart ul.h>li:first-child::before,#chart ul.h>li:last-child::after{border-top:0}
+#chart ul.h>li:last-child::before{border-right:2px solid var(--cl)}
+#chart ul.h>li:first-child::after{border-top:2px solid var(--cl)}
+#chart ul.h>li:only-child::after{border-top:0}
+#chart li>ul.h::before{content:'';position:absolute;top:0;left:50%;height:22px;border-left:2px solid var(--cl)}
+#chart ul.v{align-self:flex-start;padding:4px 0 0 22px;margin-left:12px}
+#chart ul.v>li{position:relative;padding-top:8px}
+#chart ul.v>li::before{content:'';position:absolute;left:-22px;top:0;width:20px;height:calc(8px + 24px);border-left:2px solid var(--cl);border-bottom:2px solid var(--cl)}
+#chart ul.v>li:not(:last-child)::after{content:'';position:absolute;left:-22px;top:0;bottom:0;border-left:2px solid var(--cl)}
+.cbox{position:relative;display:flex;align-items:center;gap:8px;width:200px;min-height:48px;padding:6px 8px 12px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--bc);border-radius:6px;cursor:pointer;text-align:left;box-shadow:0 1px 2px #0001}
+.cbox.conj{--bc:var(--conj)}.cbox.et{--bc:var(--et)}.cbox.arm{--bc:var(--arm)}.cbox.ea{--bc:var(--ea)}.cbox.ume{--bc:var(--ume)}
+.cbox.sel{outline:3px solid var(--acc);outline-offset:1px}
+.cbox.hit{background:light-dark(#fff6d6,#3a3020)}
+.csym{flex:none;width:44px;display:grid;place-items:center}
+.csym svg{max-width:44px;max-height:36px}
+.ctx{display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1}
+.ctx b{font:600 15px "Barlow Condensed",Barlow,sans-serif}
+.ctx span{font-size:12px}
+.ctx small{font-size:11px;color:var(--mute)}
+.cbox .dot{position:absolute;top:5px;right:5px;width:7px;height:7px}
+.tg{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);min-width:28px;height:22px;padding:0 6px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font:600 12px Barlow,sans-serif;color:var(--ink);cursor:pointer;z-index:1}
+#chart ul.v .tg{left:auto;right:8px;transform:none}
+:root{--cl:light-dark(#8f8a7a,#5b6773)}
+.clist{list-style:none;margin:4px 0 0;padding-left:0}
+.clist .clist{padding-left:22px;border-left:2px solid var(--line);margin-left:10px}
+.clist details>summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer}
+.clist details>summary::-webkit-details-marker{display:none}
+.clist details>summary::before{content:'▸';color:var(--mute);width:14px}
+.clist details[open]>summary::before{content:'▾'}
+.clist>li>.go{margin-left:20px}
+.go{display:inline-flex;align-items:center;gap:6px}
+.go .sym{width:30px;height:20px}
+.nk{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:0 7px}
+
 #map{width:100%;display:block;background:#dce7ee}
 #map .esp{fill:var(--land);stroke:light-dark(#9c9480,#5b6773);stroke-width:.8}
 #map .nb{fill:var(--nb);stroke:light-dark(#c9c3b2,#2f3a45);stroke-width:.6}
@@ -80,7 +134,7 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 #map .ct text{fill:#fff;font-weight:600;text-anchor:middle;pointer-events:none}
 #map .ct text.lb{fill:var(--ink);text-anchor:start;paint-order:stroke;stroke:var(--land);stroke-width:3px;vector-effect:non-scaling-stroke}
 #map .esp,#map .nb,#map .inset{vector-effect:non-scaling-stroke}
-.zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.zoom{position:absolute;top:10px;z-index:2;right:10px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:20px;cursor:pointer;line-height:1}
 .items{margin:4px 0 0;padding-left:18px;font-size:15px}
 .go{background:none;border:0;padding:6px 0;min-height:36px;text-align:left;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:15px}
@@ -98,9 +152,16 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 .foot{grid-column:1/-1;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 </style>
 <section id="mapbox" aria-label="Mapa de despliegue">
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="map" aria-selected="true">Mapa</button><button role="tab" data-v="chart" aria-selected="false">Gráfico ORBAT</button></div>
+<div id="mapview" class="mv">
 <div id="map" role="region" aria-label="Mapa de despliegue"></div>
 <div class="jump"><button id="zesp">Península</button><button id="zcan">Canarias</button></div>
-<div id="card"><div><h2>Selecciona una unidad</h2><p class="path">Pulsa en el árbol o en una ciudad del mapa. Cambia el fondo (satélite, mapa del IGN o callejero) con el botón de capas, arriba a la derecha del mapa.</p></div></div>
+</div>
+<div id="chartview" hidden>
+<div class="ctool"><button class="btn" id="cexp">Desplegar todo</button><button class="btn" id="ccol">Plegar</button><button class="btn" id="czout" aria-label="Reducir">−</button><button class="btn" id="czin" aria-label="Ampliar">+</button><span id="crumbs"></span></div>
+<div id="chartwrap"><div id="chart"></div></div>
+</div>
+<div id="card"><div><h2>Selecciona una unidad</h2><p class="path">Pulsa en el árbol, en una ciudad del mapa o en el gráfico ORBAT. En el gráfico, el botón de cada casilla despliega sus unidades y el doble clic la pone arriba. Cambia el fondo (satélite, mapa del IGN o callejero) con el botón de capas, arriba a la derecha del mapa.</p></div></div>
 </section>
 <p class="foot">Estructura orgánica según fuentes públicas (F1–F10 del documento de trabajo). Ubicaciones a nivel de ciudad. Punto verde: verificado; gris: a verificar; ámbar: dudoso. Símbolos generados con milsymbol (APP-6/MIL-STD-2525).</p>
 </main>
@@ -409,7 +470,7 @@ const symCache={};
 function sym(u,size){
   const k=u.id+size+document.documentElement.dataset.theme+matchMedia('(prefers-color-scheme: dark)').matches;
   if(symCache[k]) return symCache[k];
-  let s; try{ s=new ms.Symbol(sidc(u),{size,uniqueDesignation:size>20?u.s:'',fill:true,fillColor:css(BR[u.b][1])}).asSVG(); }
+  let s; try{ s=new ms.Symbol(sidc(u),{size,uniqueDesignation:size>30?u.s:'',fill:true,fillColor:css(BR[u.b][1])}).asSVG(); }
   catch(e){ s=`<svg width="34" height="22"><rect x="1" y="1" width="32" height="20" fill="${css(BR[u.b][1])}"/></svg>`; }
   return symCache[k]=s;
 }
@@ -465,42 +526,114 @@ function drawDots(){
 function drawMap(){drawDots()}
 function flyTo(u){if(u.c&&CITY[u.c]&&!map.getBounds().pad(-0.1).contains(CITY[u.c]))map.flyTo(CITY[u.c],Math.max(map.getZoom(),7),{duration:.6})}
 
+function mapShown(){map.invalidateSize()}
 // ---------- ficha ----------
 const card=document.getElementById('card');
-card.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)select(b.dataset.go,true)});
+card.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');if(b){select(b.dataset.go,true);return}
+  const g=e.target.closest('[data-chart]');if(g){chartFrom(g.dataset.chart)}
+});
 function drawCard(){
   const u=byId[S.sel];if(!u)return;
-  const path=[];let p=u.p&&byId[u.p];while(p){path.unshift(p.s);p=p.p&&byId[p.p]}
+  const path=[];let p=u.p&&byId[u.p];while(p){path.unshift(p);p=p.p&&byId[p.p]}
   const [et,ec]=estado(u);
-  card.innerHTML=`<span class="big">${sym(u,34)}</span><div><h2>${esc(u.n)}</h2><p class="path">${esc(path.join(' › ')||'Nivel superior')}</p>
+  card.innerHTML=`<span class="big">${sym(u,34)}</span><div><h2>${esc(u.n)}</h2><p class="path">${path.length?path.map(a=>`<button class="crumb" data-go="${a.id}">${esc(a.s)}</button>`).join(' › '):'Nivel superior'}</p>
   <p><b>Ubicación:</b> ${esc(u.c||'Por confirmar')}</p>
   <p><b>Fuente:</b> ${esc(u.src||'pendiente')} <span class="est ${ec}">${et}</span></p>
   ${u.note?`<p class="note">${esc(u.note)}</p>`:''}
   ${u.items.length?`<p><b>Dotación:</b></p><ul class="items">${u.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}
-  ${u.kids.length?`<p><b>Unidades subordinadas:</b> ${u.kids.length}</p>`:''}</div>`;
+  ${u.kids.length?`<p><b>Unidades subordinadas:</b> ${u.kids.length} <button class="btn" data-chart="${u.id}">Ver su gráfico ORBAT</button></p>`:`<p><button class="btn" data-chart="${u.p||u.id}">Ver en el gráfico ORBAT</button></p>`}</div>`;
 }
+// lista de una ciudad, anidada por dependencia
 function drawCity(){
-  const c=S.city,list=unitsAt(c);
-  card.innerHTML=`<div><h2>${esc(c)}</h2><p class="path">${list.length} unidad${list.length>1?'es':''} con sede aquí</p><ul class="items">${list.map(u=>`<li><button class="go" data-go="${u.id}">${esc(u.n)}</button></li>`).join('')}</ul></div>`;
+  const c=S.city,list=unitsAt(c),ids=new Set(list.map(u=>u.id));
+  const up=u=>{let p=u.p;while(p&&!ids.has(p))p=byId[p].p;return p};
+  const kids={};list.forEach(u=>{const p=up(u)||'_';(kids[p]=kids[p]||[]).push(u)});
+  const item=u=>{const k=kids[u.id]||[];
+    const btn=`<button class="go" data-go="${u.id}"><span class="sym">${sym(u,16)}</span>${esc(u.n)}</button>`;
+    return k.length?`<li><details><summary>${btn}<span class="nk">${k.length}</span></summary><ul class="clist">${k.map(item).join('')}</ul></details></li>`:`<li>${btn}</li>`};
+  card.innerHTML=`<div style="width:100%"><h2>${esc(c)}</h2><p class="path">${list.length} unidad${list.length>1?'es':''} con sede aquí. Despliega para ver las que dependen de cada una.</p><ul class="clist">${(kids._||[]).map(item).join('')}</ul></div>`;
 }
-function select(id,fromCard){
+
+// ---------- gráfico ORBAT ----------
+const chartEl=document.getElementById('chart'),crumbs=document.getElementById('crumbs');
+S.croot=roots[0].id;S.copen=new Set([roots[0].id]);S.view='map';S.zoom=1;S.center=true;
+function chartFrom(id){
+  const u=byId[id];S.croot=u.kids.length?id:(u.p||id);S.copen.add(S.croot);
+  S.center=true;setView('chart');
+}
+function cbox(u){
+  const kv=u.kids.filter(visible),open=S.copen.has(u.id),[,ec]=estado(u);
+  return `<div class="cbox ${u.b}${S.sel===u.id?' sel':''}${match(u)&&S.q?' hit':''}" data-id="${u.id}" tabindex="0">
+    <span class="csym">${sym(u,24)}</span><span class="ctx"><b>${esc(u.s)}</b><span>${esc(u.n)}</span><small>${esc(u.c||'Sede por confirmar')}</small></span>
+    <i class="dot ${ec}"></i>${kv.length?`<button class="tg" data-tg="${u.id}" aria-label="${open?'Plegar':'Desplegar'}">${open?'−':'+'+kv.length}</button>`:''}</div>`;
+}
+// los dos primeros niveles se abren en horizontal; por debajo, en columna como en los ORBAT clásicos
+function cnode(u,d){
+  const kv=u.kids.filter(visible),open=S.copen.has(u.id)&&kv.length;
+  if(!open) return `<li>${cbox(u)}</li>`;
+  const horiz=d<1||(d<2&&kv.every(k=>k.kids.length));
+  return `<li>${cbox(u)}<ul class="${horiz?'h':'v'}">${kv.map(k=>horiz?cnode(k,d+1):vnode(k)).join('')}</ul></li>`;
+}
+function vnode(u){
+  const kv=u.kids.filter(visible),open=S.copen.has(u.id)&&kv.length;
+  return `<li>${cbox(u)}${open?`<ul class="v">${kv.map(vnode).join('')}</ul>`:''}</li>`;
+}
+function drawChart(){
+  if(S.view!=='chart')return;
+  const r=byId[S.croot],path=[];let p=r.p&&byId[r.p];while(p){path.unshift(p);p=p.p&&byId[p.p]}
+  crumbs.innerHTML=path.map(a=>`<button class="crumb" data-up="${a.id}">${esc(a.s)}</button>`).join(' › ')+(path.length?' › ':'')+`<b>${esc(r.s)}</b>`;
+  chartEl.innerHTML=`<ul class="h root">${cnode(r,0)}</ul>`;
+  chartEl.style.zoom=S.zoom;
+  if(S.center){S.center=false;const b=chartEl.querySelector('ul.root>li>.cbox');if(b){const r=b.getBoundingClientRect(),w=cw.getBoundingClientRect();cw.scrollLeft+=r.left-w.left-(w.width-r.width)/2;cw.scrollTop=0}}
+}
+chartEl.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tg]');if(t){const id=t.dataset.tg;S.copen.has(id)?S.copen.delete(id):S.copen.add(id);drawChart();return}
+  const b=e.target.closest('.cbox');if(b)select(b.dataset.id,true,true);
+});
+chartEl.addEventListener('dblclick',e=>{const b=e.target.closest('.cbox');if(b&&byId[b.dataset.id].kids.length){S.croot=b.dataset.id;S.copen.add(S.croot);S.center=true;drawChart()}});
+crumbs.addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(b){S.croot=b.dataset.up;S.copen.add(S.croot);S.center=true;drawChart()}});
+document.getElementById('cexp').onclick=()=>{const add=u=>{if(u.kids.some(visible)){S.copen.add(u.id);u.kids.forEach(add)}};add(byId[S.croot]);drawChart()};
+document.getElementById('ccol').onclick=()=>{S.copen=new Set([S.croot]);drawChart()};
+document.getElementById('czin').onclick=()=>{S.zoom=Math.min(1.6,S.zoom+0.15);chartEl.style.zoom=S.zoom};
+document.getElementById('czout').onclick=()=>{S.zoom=Math.max(0.4,S.zoom-0.15);chartEl.style.zoom=S.zoom};
+// arrastrar para moverse por el gráfico
+const cw=document.getElementById('chartwrap');let drag=null;
+cw.addEventListener('pointerdown',e=>{if(e.target.closest('.cbox,button')||e.pointerType!=='mouse')return;drag=[e.clientX,e.clientY,cw.scrollLeft,cw.scrollTop];cw.classList.add('grab')});
+addEventListener('pointermove',e=>{if(!drag)return;cw.scrollLeft=drag[2]-(e.clientX-drag[0]);cw.scrollTop=drag[3]-(e.clientY-drag[1])});
+addEventListener('pointerup',()=>{drag=null;cw.classList.remove('grab')});
+
+// ---------- pestañas ----------
+const tabs=document.getElementById('tabs');
+function setView(v){
+  S.view=v;tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  document.getElementById('mapview').hidden=v!=='map';document.getElementById('chartview').hidden=v!=='chart';
+  if(v==='map')mapShown();else drawChart();
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){setView(b.dataset.v);try{history.replaceState(null,'',b.dataset.v==='chart'?'#grafico':location.pathname+location.search)}catch(_){}}});
+
+function select(id,fromCard,fromChart){
   S.sel=id;S.city=null;let p=byId[id].p;while(p){S.open.add(p);p=byId[p].p}
-  drawTree();drawDots();drawCard();flyTo(byId[id]);
+  if(S.view==='chart'&&!fromChart){const u=byId[id];const inChart=(()=>{let x=u;while(x){if(x.id===S.croot)return true;x=x.p&&byId[x.p]}return false})();
+    if(!inChart||true){let q=u.p;while(q){S.copen.add(q);if(q===S.croot)break;q=byId[q].p} if(!inChart){S.croot=u.kids.length?u.id:(u.p||u.id);S.center=true}}}
+  drawTree();drawDots();drawCard();drawChart();if(S.view==='map')flyTo(byId[id]);
   if(fromCard){const r=tree.querySelector(`.row[data-id="${id}"]`);r&&r.scrollIntoView({block:'nearest'})}
+  if(S.view==='chart'&&!fromChart){const b=chartEl.querySelector(`.cbox[data-id="${id}"]`);b&&b.scrollIntoView({block:'nearest',inline:'center'})}
   window.claude?.hot?.snapshot(()=>({sel:S.sel,open:[...S.open]}));
 }
 
 // ---------- filtros y búsqueda ----------
 const chips=document.getElementById('chips');
 chips.innerHTML=Object.entries(BR).map(([k,[n,v]])=>`<button class="chip" data-b="${k}" aria-pressed="true"><i style="background:var(${v})"></i>${n}</button>`).join('');
-chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const b=c.dataset.b;S.off.has(b)?S.off.delete(b):S.off.add(b);c.setAttribute('aria-pressed',!S.off.has(b));drawTree();drawDots()});
-document.getElementById('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();drawTree();drawDots()});
+chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const b=c.dataset.b;S.off.has(b)?S.off.delete(b):S.off.add(b);c.setAttribute('aria-pressed',!S.off.has(b));drawTree();drawDots();drawChart()});
+document.getElementById('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();drawTree();drawDots();drawChart()});
 document.getElementById('count').textContent=`${U.length} unidades · ${U.filter(u=>u.ok).length} verificadas · ${U.filter(u=>u.dud).length} dudosas`;
 
 addEventListener('claude:export',e=>e.detail.setRows('#tree',U.map(u=>({Unidad:u.n,Abreviatura:u.s,Depende:u.p?byId[u.p].n:'',Ejército:BR[u.b][0],Ubicación:u.c,Fuente:u.src,Estado:estado(u)[0],Dotación:u.items.join('; ')}))));
-const start=d=>{if(d&&d.sel&&byId[d.sel]){S.sel=d.sel;(d.open||[]).forEach(i=>S.open.add(i))}drawTree();drawMap();drawCard()};
+const start=d=>{if(d&&d.sel&&byId[d.sel]){S.sel=d.sel;(d.open||[]).forEach(i=>S.open.add(i))}roots.forEach(r=>r.kids.forEach(k=>S.copen.add(k.id)));drawTree();drawMap();drawCard();if(location.hash==='#grafico')setView('chart')};
+addEventListener('hashchange',()=>setView(location.hash==='#grafico'?'chart':'map'));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-const redraw=()=>{for(const k in symCache)delete symCache[k];drawTree();drawCard()};
+const redraw=()=>{for(const k in symCache)delete symCache[k];drawTree();drawCard();drawChart()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }
