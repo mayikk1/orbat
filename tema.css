@@ -6,8 +6,9 @@
    =========================================================== */
 :root{
   /* ---- Interfaz ---- */
-  --hd:      #c9d1ac;  /* fondo del encabezado */
-  --hdink:   #2a2e1c;  /* texto del encabezado */
+  --hd:      #313d14;  /* fondo del encabezado */
+  --hdink:   #f2ce02;  /* título y etiqueta del encabezado */
+  --hdsub:   #c9cdbd;  /* subtítulo del encabezado */
   --olive:   #8f9b68;  /* línea bajo el encabezado y pestaña activa */
   --bg:      #e4e9d6;  /* fondo general de la página */
   --ui:      #eef2e3;  /* fondo de botones, filtros y pestañas */
@@ -39,7 +40,7 @@
 /* ---- Modo oscuro (se usa si el sistema está en oscuro) ---- */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme=light]){
-    --hd:#2e3420; --hdink:#e6e3d2; --olive:#5d6838; --bg:#1b1e16; --ui:#262b1d; --uiline:#4a5434; --uiink:#d6dcc0;
+    --hd:#313d14; --hdink:#f2ce02; --hdsub:#c9cdbd; --olive:#5d6838; --bg:#1b1e16; --ui:#262b1d; --uiline:#4a5434; --uiink:#d6dcc0;
     --panel:#1f2226; --ink:#e4e6e8; --mute:#9ea3a9; --line:#34383d; --cl:#5f656c; --grid:#272a2e; --acc:#d9774f;
     --sea:#141a17; --land:#2a2f22; --nb:#20251a;
   }

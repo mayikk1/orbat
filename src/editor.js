@@ -1,7 +1,7 @@
 // Panel de colores: se abre añadiendo ?editar a la dirección
 (()=>{
 if(!/[?&]editar\b/.test(location.search)) return;
-const VARS=[['Interfaz',[['--hd','Fondo del encabezado'],['--hdink','Texto del encabezado'],['--olive','Línea y pestaña activa'],['--bg','Fondo de la página'],['--ui','Fondo de botones'],['--uiline','Borde de botones'],['--uiink','Texto de botones']]],
+const VARS=[['Interfaz',[['--hd','Fondo del encabezado'],['--hdink','Título del encabezado'],['--hdsub','Subtítulo del encabezado'],['--olive','Línea y pestaña activa'],['--bg','Fondo de la página'],['--ui','Fondo de botones'],['--uiline','Borde de botones'],['--uiink','Texto de botones']]],
  ['Contenido',[['--panel','Fondo de paneles'],['--ink','Texto principal'],['--mute','Texto secundario'],['--line','Bordes'],['--cl','Líneas del gráfico'],['--grid','Cuadrícula'],['--acc','Selección']]],
  ['Ejércitos',[['--conj','Conjunto'],['--et','Tierra'],['--arm','Armada'],['--ea','Aire y Espacio'],['--ume','UME']]]];
 const root=document.documentElement,KEY='orbat-tema';

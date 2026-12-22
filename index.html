@@ -175,7 +175,7 @@ h1,h2,.ctx b,.tabs button{font-family:"IBM Plex Sans Condensed",sans-serif;font-
 header{background:var(--hd);color:var(--hdink);border-bottom:3px solid var(--olive);padding:10px clamp(12px,2vw,24px)}
 header .in{max-width:1600px;align-items:center}
 header h1{font:400 30px/1 "Saira Stencil One",sans-serif;letter-spacing:.06em;color:var(--hdink)}
-header p{font:400 12px var(--mono);letter-spacing:.04em;color:light-dark(#4d533a,#b9b69f);margin-top:4px}
+header p{font:400 12px var(--mono);letter-spacing:.04em;color:var(--hdsub);margin-top:4px}
 .tag{background:none;border:1px solid var(--olive);color:var(--hdink);font:400 12px var(--mono);letter-spacing:.04em;padding:4px 8px}
 #q{border:1px solid var(--uiline);background:var(--panel);font-family:inherit}
 .chip{border:1px solid var(--uiline);background:var(--ui);color:var(--uiink);min-height:36px;font-size:14px;padding:0 10px}
@@ -686,7 +686,7 @@ new MutationObserver(redraw).observe(document.documentElement,{attributes:true,a
 // Panel de colores: se abre añadiendo ?editar a la dirección
 (()=>{
 if(!/[?&]editar\b/.test(location.search)) return;
-const VARS=[['Interfaz',[['--hd','Fondo del encabezado'],['--hdink','Texto del encabezado'],['--olive','Línea y pestaña activa'],['--bg','Fondo de la página'],['--ui','Fondo de botones'],['--uiline','Borde de botones'],['--uiink','Texto de botones']]],
+const VARS=[['Interfaz',[['--hd','Fondo del encabezado'],['--hdink','Título del encabezado'],['--hdsub','Subtítulo del encabezado'],['--olive','Línea y pestaña activa'],['--bg','Fondo de la página'],['--ui','Fondo de botones'],['--uiline','Borde de botones'],['--uiink','Texto de botones']]],
  ['Contenido',[['--panel','Fondo de paneles'],['--ink','Texto principal'],['--mute','Texto secundario'],['--line','Bordes'],['--cl','Líneas del gráfico'],['--grid','Cuadrícula'],['--acc','Selección']]],
  ['Ejércitos',[['--conj','Conjunto'],['--et','Tierra'],['--arm','Armada'],['--ea','Aire y Espacio'],['--ume','UME']]]];
 const root=document.documentElement,KEY='orbat-tema';
