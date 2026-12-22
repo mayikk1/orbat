@@ -31,3 +31,7 @@ function drawMap(){drawDots()}
 function flyTo(u){if(u.c&&CITY[u.c]&&!map.getBounds().pad(-0.1).contains(CITY[u.c]))map.flyTo(CITY[u.c],Math.max(map.getZoom(),7),{duration:.6})}
 
 function mapShown(){map.invalidateSize()}
+const coordEl=document.getElementById('coord');
+const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),mi=Math.floor((a-d)*60),s=Math.round(((a-d)*60-mi)*60);return `${d}°${String(mi).padStart(2,'0')}'${String(s).padStart(2,'0')}"${v>=0?p:n}`};
+map.on('mousemove',e=>{coordEl.textContent=`${dms(e.latlng.lat,'N','S')}  ${dms(e.latlng.lng,'E','W')}`});
+map.on('mouseout',()=>{coordEl.textContent=''});

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ORBAT de las Fuerzas Armadas</title>
+<title>ORBAT·FAS · Orden de batalla de las Fuerzas Armadas</title>
 <meta name="claude:search" content="Prototipo de orden de batalla (ORBAT) interactivo de las Fuerzas Armadas españolas. Un árbol plegable de mandos y unidades con símbolos militares OTAN, enlazado a un mapa de España con Canarias, Ceuta y Melilla. Se puede buscar, filtrar por ejército y pulsar una unidad para ver su encuadramiento, ubicación y fuente.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500&family=Saira+Stencil+One&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#11161c);--ink:light-dark(#18202a,#e6e9ec);--mute:light-dark(#5d6670,#9aa3ad);--line:light-dark(#d9d5c9,#2a333d);--panel:light-dark(#fff,#18202a);--sea:light-dark(#dce7ee,#0f1d29);--land:light-dark(#f3efe2,#26303a);--nb:light-dark(#e6e2d6,#1c252e);--acc:#c8102e;
 --conj:#7a6a4f;--et:#4c6b33;--arm:#1e3a66;--ea:#2f7fbf;--ume:#d39a12}
@@ -28,7 +28,7 @@ header h1{font-size:clamp(32px,4vw,46px)}
 header p{margin:4px 0 0;color:#b9c0c7;font-size:15px}
 .tag{font-size:13px;background:#2b3542;border-radius:4px;padding:4px 10px;color:#e7c66a}
 </style>
-<header><div class="in"><div><h1>ORBAT de las Fuerzas Armadas</h1><p>Estructura de mandos y unidades, enlazada al mapa de despliegue</p></div><span class="tag">Borrador · los tres ejércitos, en verificación</span></div></header>
+<header><div class="in"><div><h1>ORBAT·FAS</h1><p>ORDEN DE BATALLA ORGÁNICO DE LAS FUERZAS ARMADAS · FUENTES ABIERTAS</p></div><span class="tag">BORRADOR · REV. 22-12-2026</span></div></header>
 <style>
 main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display:grid;grid-template-columns:minmax(320px,4fr) minmax(0,7fr);gap:20px}
 #map{height:min(78vh,820px);border-radius:8px;border:1px solid var(--line)}
@@ -152,10 +152,10 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 .foot{grid-column:1/-1;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 </style>
 <section id="mapbox" aria-label="Mapa de despliegue">
-<div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="map" aria-selected="true">Mapa</button><button role="tab" data-v="chart" aria-selected="false">Gráfico ORBAT</button></div>
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="map" aria-selected="true">1 · Mapa</button><button role="tab" data-v="chart" aria-selected="false">2 · Gráfico ORBAT</button></div>
 <div id="mapview" class="mv">
 <div id="map" role="region" aria-label="Mapa de despliegue"></div>
-<div class="jump"><button id="zesp">Península</button><button id="zcan">Canarias</button></div>
+<div class="jump"><button id="zesp">Península</button><button id="zcan">Canarias</button></div><div class="coord" id="coord" aria-hidden="true"></div>
 </div>
 <div id="chartview" hidden>
 <div class="ctool"><button class="btn" id="cexp">Desplegar todo</button><button class="btn" id="ccol">Plegar</button><button class="btn" id="czout" aria-label="Reducir">−</button><button class="btn" id="czin" aria-label="Ampliar">+</button><span id="crumbs"></span></div>
@@ -163,8 +163,47 @@ main{max-width:1600px;margin:auto;padding:16px clamp(12px,2vw,24px) 32px;display
 </div>
 <div id="card"><div><h2>Selecciona una unidad</h2><p class="path">Pulsa en el árbol, en una ciudad del mapa o en el gráfico ORBAT. En el gráfico, el botón de cada casilla despliega sus unidades y el doble clic la pone arriba. Cambia el fondo (satélite, mapa del IGN o callejero) con el botón de capas, arriba a la derecha del mapa.</p></div></div>
 </section>
-<p class="foot">Estructura orgánica según fuentes públicas (F1–F10 del documento de trabajo). Ubicaciones a nivel de ciudad. Punto verde: verificado; gris: a verificar; ámbar: dudoso. Símbolos generados con milsymbol (APP-6/MIL-STD-2525).</p>
+<p class="foot">Estructura orgánica según fuentes públicas (F1–F10 del documento de trabajo). Ubicaciones a nivel de ciudad. Punto verde: verificado; gris: a verificar; ámbar: dudoso. Proyecto personal sin relación oficial con el Ministerio de Defensa. Símbolos generados con milsymbol (APP-6/MIL-STD-2525).</p>
 </main>
+<style>
+:root{--bg:light-dark(#e9e4d3,#1b1e16);--ink:light-dark(#26281c,#e3dfcd);--mute:light-dark(#5e5c47,#a39f88);--line:light-dark(#b9b297,#3e4333);--panel:light-dark(#f4f0e3,#22261b);--acc:light-dark(#8b2e16,#d9774f);--olive:#4b5320;
+--conj:#6e624c;--et:#556b2f;--arm:#25395a;--ea:#3f6f91;--ume:#b08a1e;--cl:light-dark(#6d6a52,#6f7560);--mono:"IBM Plex Mono",ui-monospace,monospace}
+body{font:15px/1.45 "IBM Plex Sans Condensed","Arial Narrow",sans-serif;background:var(--bg)}
+h1,h2,.ctx b,.tabs button{font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:500}
+*{border-radius:0!important;box-shadow:none!important}
+.dot,.pin span,.chip i,.leaflet-control-layers-toggle{border-radius:50%!important}
+.leaflet-control-layers-toggle{border-radius:0!important}
+header{background:var(--olive);color:#ece7d5;border-bottom:3px solid #2f3414;padding:10px clamp(12px,2vw,24px)}
+header .in{max-width:1600px;align-items:center}
+header h1{font:400 30px/1 "Saira Stencil One",sans-serif;letter-spacing:.06em;color:#ece7d5}
+header p{font:400 12px var(--mono);letter-spacing:.04em;color:#cfc9b0;margin-top:4px}
+.tag{background:none;border:1px solid #a9a57d;color:#ece7d5;font:400 12px var(--mono);letter-spacing:.04em;padding:4px 8px}
+#q{border:1px solid var(--line);background:var(--panel);font-family:inherit}
+.chip{border:1px solid var(--line);background:var(--panel);min-height:36px;font-size:14px;padding:0 10px}
+#count,.est,.path,.foot,#crumbs,.cbox small,.nm small,.ctx small{font-family:var(--mono);font-size:12px}
+#count{letter-spacing:.03em;text-transform:uppercase}
+#tree,#card,#chartwrap,#map{border:1px solid var(--line);background:var(--panel)}
+.row{min-height:38px;padding:1px 6px}
+.row:hover{background:light-dark(#e6e0cb,#2b3022)}
+.row.sel{background:light-dark(#e2d6c4,#3a2a20);box-shadow:inset 3px 0 0 var(--acc)!important}
+.tabs{border-bottom:1px solid var(--line)}
+.tabs button{font-size:15px;text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono);font-weight:500}
+.tabs button[aria-selected=true]{border-bottom-color:var(--olive);color:var(--ink)}
+.btn,.go,.crumb{font-family:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);min-height:34px}
+#card{border-left:4px solid var(--olive)}
+#card h2{font-size:22px}
+.est{background:none!important;border:1px solid currentColor;padding:0 5px}
+#chartwrap{background-color:var(--panel);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;--grid:light-dark(#d9d2b8,#2c3123)}
+.cbox{background:var(--panel);border:1px solid var(--cl);border-top:3px solid var(--bc)}
+.tg{border:1px solid var(--cl);background:var(--panel);font-family:var(--mono)}
+.jump button{border:1px solid #4a4a36;background:#f4f0e3;color:#26281c;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.pin span{border:2px solid #f4f0e3;font-family:var(--mono)}
+.coord{position:absolute;right:10px;bottom:26px;z-index:500;background:#f4f0e3e6;border:1px solid #4a4a36;color:#26281c;font:400 12px var(--mono);padding:2px 6px;pointer-events:none}
+.leaflet-container{font-family:var(--mono)}
+.leaflet-bar a,.leaflet-control-layers{border-radius:0!important}
+.foot{border-top:1px solid var(--line)}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/milsymbol@2.2.0/dist/milsymbol.js"></script>
 <script>
@@ -527,6 +566,10 @@ function drawMap(){drawDots()}
 function flyTo(u){if(u.c&&CITY[u.c]&&!map.getBounds().pad(-0.1).contains(CITY[u.c]))map.flyTo(CITY[u.c],Math.max(map.getZoom(),7),{duration:.6})}
 
 function mapShown(){map.invalidateSize()}
+const coordEl=document.getElementById('coord');
+const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),mi=Math.floor((a-d)*60),s=Math.round(((a-d)*60-mi)*60);return `${d}°${String(mi).padStart(2,'0')}'${String(s).padStart(2,'0')}"${v>=0?p:n}`};
+map.on('mousemove',e=>{coordEl.textContent=`${dms(e.latlng.lat,'N','S')}  ${dms(e.latlng.lng,'E','W')}`});
+map.on('mouseout',()=>{coordEl.textContent=''});
 // ---------- ficha ----------
 const card=document.getElementById('card');
 card.addEventListener('click',e=>{
